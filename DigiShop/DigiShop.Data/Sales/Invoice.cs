@@ -1,4 +1,5 @@
 ﻿using DigiShop.Data.Context;
+using DigiShop.Data.Products;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -6,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DigiShop.Data.Products
+namespace DigiShop.Data.Sales
 {
     public class Invoice : BaseEntities
     {
