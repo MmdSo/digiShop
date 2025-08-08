@@ -1,0 +1,14 @@
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\bin\Debug\net6.0\DigiShop.Data.deps.json
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\bin\Debug\net6.0\DigiShop.Data.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\bin\Debug\net6.0\ref\DigiShop.Data.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\bin\Debug\net6.0\DigiShop.Data.pdb
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Data.GeneratedMSBuildEditorConfig.editorconfig
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Data.AssemblyInfoInputs.cache
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Data.AssemblyInfo.cs
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Data.csproj.CoreCompileInputs.cache
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\staticwebassets.build.json
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\staticwebassets.development.json
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\scopedcss\bundle\DigiShop.Data.styles.css
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Data.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\ref\DigiShop.Data.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Data.pdb

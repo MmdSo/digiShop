@@ -1,0 +1,23 @@
+{
+  "Version": 1,
+  "Hash": "y/H6wcbRBLBRZjFtADnDY/C7pUmVpAWqjL5EEqKOxIA=",
+  "Source": "DigiShop.Core",
+  "BasePath": "_content/DigiShop.Core",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [
+    {
+      "Identity": "F:\\github\\DigiShop\\DigiShop\\DigiShop\\DigiShop.Data\\DigiShop.Data.csproj",
+      "Version": 2,
+      "Source": "DigiShop.Data",
+      "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",
+      "AdditionalPublishProperties": "Configuration=Debug;Platform=AnyCPU",
+      "AdditionalPublishPropertiesToRemove": "TargetFramework;RuntimeIdentifier",
+      "GetBuildAssetsTargets": "GetCurrentProjectBuildStaticWebAssetItems",
+      "AdditionalBuildProperties": "Configuration=Debug;Platform=AnyCPU",
+      "AdditionalBuildPropertiesToRemove": "TargetFramework;RuntimeIdentifier"
+    }
+  ],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}
