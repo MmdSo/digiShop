@@ -1,0 +1,81 @@
+﻿using AutoMapper;
+using DigiShop.Core.ViewModels.ProductViewModel;
+using DigiShop.Core.ViewModels.SaleViewModel;
+using DigiShop.Core.ViewModels.UsersViewModel;
+using DigiShop.Data.Products;
+using DigiShop.Data.Sales;
+using DigiShop.Data.Users;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DigiShop.Core.Mapper
+{
+    public class MapperProfile : Profile
+    {
+        public MapperProfile()
+        {
+            #region Users
+            CreateMap<User, UserViewModel>();
+            CreateMap<UserViewModel , User>();
+
+            CreateMap<LoginViewModel, User>();
+            CreateMap<User , LoginViewModel>();
+
+            CreateMap<RegisterViewModel, User>();
+            CreateMap<User , RegisterViewModel>();
+
+            CreateMap<ProfileViewModel, User>();
+            CreateMap<User , ProfileViewModel>();
+
+            CreateMap<User, ForgetPasswordViewModel>();
+            CreateMap<ForgetPasswordViewModel , User>();
+
+            CreateMap<User, ChangeEmailViewModel>();
+            CreateMap<ChangeEmailViewModel, User>();
+
+            CreateMap<User, ChangePasswordViewModel>();
+            CreateMap<ChangePasswordViewModel , User>();
+
+            CreateMap<Role , RoleViewModel>();
+            CreateMap<RoleViewModel , Role>();
+
+            CreateMap<Permissions , PermissionViewModel>();
+            CreateMap<PermissionViewModel , Permissions>();
+            #endregion
+
+            #region product
+            CreateMap<Product , ProductViewModel>();
+            CreateMap<ProductViewModel , Product>();
+
+            CreateMap<Reviews , ReviewViewModel>();
+            CreateMap<ReviewViewModel , Reviews>();
+
+            CreateMap<ProductFile , ProductFileViewModel>();
+            CreateMap<ProductFileViewModel , ProductFile>();
+
+            CreateMap<Order , OrderViewModel>();
+            CreateMap<OrderViewModel , Order>();
+
+            CreateMap<DownloadToken , DownloadTokenViewModel>();
+            CreateMap<DownloadTokenViewModel , DownloadToken>();
+
+            CreateMap<DiscountCode , DiscountCodeViewModel>();
+            CreateMap<DiscountCodeViewModel , DiscountCode>();
+            #endregion
+
+            #region sale
+            CreateMap<Cart , CartViewModel>();
+            CreateMap<CartItemViewModel , Cart>();
+
+            CreateMap<CartItems , CartItemViewModel>();
+            CreateMap<CartItemViewModel , CartItems>();
+
+            CreateMap<Invoice , InvoiceViewModel>();
+            CreateMap<InvoiceViewModel , Invoice>();
+            #endregion
+        }
+    }
+}
