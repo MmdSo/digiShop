@@ -16,3 +16,5 @@ F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Core\obj\Debug\net6.0\DigiShop.Cor
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Core\obj\Debug\net6.0\DigiShop.Core.dll
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Core\obj\Debug\net6.0\ref\DigiShop.Core.dll
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Core\obj\Debug\net6.0\DigiShop.Core.pdb
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Core\bin\Debug\net6.0\DigiShop.Core.runtimeconfig.json
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Core\obj\Debug\net6.0\DigiShop.Core.genruntimeconfig.cache

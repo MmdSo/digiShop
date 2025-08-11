@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "aY8sKwNOFodiTHoP38KEQiBz/9ma9wDwCCGoyvDe9HKOS1Twt13tOdBVDRBSzeCRpDhBSy30f6j5vQpvseo8vA==",
+  "dgSpecHash": "d4Oz7oFB182Y9uSuK+CBQxyKHfO0ma4BhRVlG//Nl0VrBrfZJIg4OhySu5r8us3CE2UnVaURpq763jOft1s3wA==",
   "success": true,
   "projectFilePath": "F:\\github\\DigiShop\\DigiShop\\DigiShop\\DigiShop\\DigiShop.csproj",
   "expectedPackageFiles": [
@@ -15,6 +15,7 @@
     "C:\\Users\\Vidar\\.nuget\\packages\\microsoft.aspnetcore.components.analyzers\\6.0.0\\microsoft.aspnetcore.components.analyzers.6.0.0.nupkg.sha512",
     "C:\\Users\\Vidar\\.nuget\\packages\\microsoft.aspnetcore.components.forms\\6.0.0\\microsoft.aspnetcore.components.forms.6.0.0.nupkg.sha512",
     "C:\\Users\\Vidar\\.nuget\\packages\\microsoft.aspnetcore.components.web\\6.0.0\\microsoft.aspnetcore.components.web.6.0.0.nupkg.sha512",
+    "C:\\Users\\Vidar\\.nuget\\packages\\microsoft.aspnetcore.http.features\\5.0.17\\microsoft.aspnetcore.http.features.5.0.17.nupkg.sha512",
     "C:\\Users\\Vidar\\.nuget\\packages\\microsoft.aspnetcore.jsonpatch\\6.0.0\\microsoft.aspnetcore.jsonpatch.6.0.0.nupkg.sha512",
     "C:\\Users\\Vidar\\.nuget\\packages\\microsoft.aspnetcore.metadata\\6.0.0\\microsoft.aspnetcore.metadata.6.0.0.nupkg.sha512",
     "C:\\Users\\Vidar\\.nuget\\packages\\microsoft.bcl.hashcode\\6.0.0\\microsoft.bcl.hashcode.6.0.0.nupkg.sha512",
