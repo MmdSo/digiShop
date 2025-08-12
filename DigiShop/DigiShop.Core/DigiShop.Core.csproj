@@ -33,8 +33,4 @@
     <ProjectReference Include="..\DigiShop.Data\DigiShop.Data.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Services\Users\PermissionsServices\" />
-  </ItemGroup>
-
 </Project>
