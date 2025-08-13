@@ -1,0 +1,26 @@
+{
+  "Version": 1,
+  "ProjectMap": {
+    "8e33cd98-3781-401e-bfe0-d92884ff0382": {
+      "ProjectGuid": "8e33cd98-3781-401e-bfe0-d92884ff0382",
+      "DisplayName": "DigiShop",
+      "ColorIndex": 0
+    },
+    "afb85389-380c-4ef0-a94e-dc26945b0c2f": {
+      "ProjectGuid": "afb85389-380c-4ef0-a94e-dc26945b0c2f",
+      "DisplayName": "DigiShop.Core",
+      "ColorIndex": 1
+    },
+    "e4c83c66-31d3-408e-a59d-0105314f89d8": {
+      "ProjectGuid": "e4c83c66-31d3-408e-a59d-0105314f89d8",
+      "DisplayName": "DigiShop.Data",
+      "ColorIndex": 2
+    },
+    "a2fe74e1-b743-11d0-ae1a-00a0c90fffc3": {
+      "ProjectGuid": "a2fe74e1-b743-11d0-ae1a-00a0c90fffc3",
+      "DisplayName": "Miscellaneous Files",
+      "ColorIndex": -1
+    }
+  },
+  "NextColorIndex": 3
+}
