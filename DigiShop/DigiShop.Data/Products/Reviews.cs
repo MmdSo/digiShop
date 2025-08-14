@@ -15,6 +15,7 @@ namespace DigiShop.Data.Products
         public long UserId { get; set; }
         public int Rating { get; set; }
         public string Comment { get; set; }
+        public bool IsApproved { get; set; }
 
         #region relations
         [ForeignKey("ProductId")]
