@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using DigiShop.Core.Services.Products.OrderItemsServices;
 using DigiShop.Core.ViewModels.ProductViewModel;
 using DigiShop.Data.Context;
 using DigiShop.Data.Products;
@@ -15,50 +16,81 @@ namespace DigiShop.Core.Services.Products.OrdersServices
     {
         private readonly IMapper _mapper;
         private readonly AppDbContext _context;
+        private readonly IOrderItemServices _orderServices;
         public OrderServices(AppDbContext context , IMapper mapper) : base(context)
         {
             _context = context;
             _mapper = mapper;
         }
 
-        public Task AddItemToOrder(OrderItemViewModel order, long OrderId)
+        public async Task AddItemToOrder(OrderItemViewModel order, long OrderId)
         {
-            throw new NotImplementedException();
+            var or = GetOrderById(OrderId);
+            if (or == null)
+            {
+                return;
+            }
+            var orderItem = _mapper.Map<OrderItemViewModel>(order);
+            orderItem.OrderId = OrderId;
+
+            await _orderServices.AddItem(orderItem);
+            await _orderServices.SaveChanges(); 
         }
 
-        public Task<long> AddOrder(OrderViewModel order)
+        public async Task<long> AddOrder(OrderViewModel order)
         {
-            throw new NotImplementedException();
+            var or = _mapper.Map<OrderViewModel , Order>(order);
+            await AddEntity(or);
+            await SaveChanges();
+            return or.Id;
         }
 
-        public Task DeleteOrder(long Id)
+        public async Task DeleteOrder(long Id)
         {
-            throw new NotImplementedException();
+            var order = GetOrderById(Id);
+            var or = _mapper.Map<Order>(order);
+            or.IsDeleted = true;
+
+            EditEntity(or);
+            await SaveChanges();
         }
 
-        public Task EditOrder(OrderViewModel order)
+        public async Task EditOrder(OrderViewModel order)
         {
-            throw new NotImplementedException();
+            var or = _mapper.Map<OrderViewModel, Order>(order);
+            EditEntity(or);
+            await SaveChanges();
         }
 
         public IEnumerable<OrderViewModel> GetAllOrders()
         {
-            throw new NotImplementedException();
+            var order = _mapper.Map<IEnumerable<Order>, IEnumerable<OrderViewModel>>(GetAll());
+            return order;
         }
 
-        public Task<IEnumerable<OrderViewModel>> GetAllOrdersByUserId(long UserId)
+        public async Task<IEnumerable<OrderViewModel>> GetAllOrdersByUserId(long UserId)
         {
-            throw new NotImplementedException();
+            var order = _mapper.Map<IEnumerable<Order>, IEnumerable<OrderViewModel>>(GetAll().Where(o => o.UserId == UserId));
+            return order;
         }
 
         public OrderViewModel GetOrderById(long Id)
         {
-            throw new NotImplementedException();
+            var order = _mapper.Map<Order , OrderViewModel>(GetEntityById(Id));
+            return order;
         }
 
-        public Task RemoveItemInOrder(long orderId, long itemId)
+        public async Task RemoveItemInOrder(long orderId, long itemId)
         {
-            throw new NotImplementedException();
+            var item = _context.OrderItems.FirstOrDefault(i => i.Id == itemId && i.OrderId == orderId);
+
+            if (item == null)
+            {
+                return; 
+            }
+
+            _context.OrderItems.Remove(item);
+            await SaveChanges();
         }
     }
 }
