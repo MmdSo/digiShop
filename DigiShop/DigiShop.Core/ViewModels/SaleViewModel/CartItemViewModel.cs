@@ -12,5 +12,6 @@ namespace DigiShop.Core.ViewModels.SaleViewModel
         public long CartId { get; set; }
         public long ProductId { get; set; }
         public int Quantity { get; set; }
+        public decimal TotalPrice { get; set; }
     }
 }

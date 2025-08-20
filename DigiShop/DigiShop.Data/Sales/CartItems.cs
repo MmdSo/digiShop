@@ -14,6 +14,7 @@ namespace DigiShop.Data.Sales
         public long CartId { get; set; }
         public long ProductId { get; set; }
         public int Quantity { get; set; }
+        public decimal TotalPrice { get; set; }
 
         #region relation
         [ForeignKey("CartId")]
