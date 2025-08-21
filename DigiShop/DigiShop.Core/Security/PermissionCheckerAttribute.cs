@@ -1,12 +1,9 @@
-﻿//using FirstShop.Core.Services.User.PermissionServices;
+﻿//using DigiShop.Core.Services.Users.PermissionsServices;
 //using Microsoft.AspNetCore.Authorization;
-//using Microsoft.AspNetCore.Mvc;
 //using Microsoft.AspNetCore.Mvc.Filters;
-//using System;
-//using System.Collections.Generic;
-//using System.Security.Cryptography;
-//using System.Text;
 //using System.Web.Mvc;
+//using AuthorizeAttribute = System.Web.Mvc.AuthorizeAttribute;
+//using IAuthorizationFilter = Microsoft.AspNetCore.Mvc.Filters.IAuthorizationFilter;
 
 //namespace DigiShop.Core.Security
 //{
