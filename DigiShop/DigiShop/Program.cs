@@ -6,6 +6,7 @@ using DigiShop.Core.Services.Products.ProductFilesServices;
 using DigiShop.Core.Services.Products.ProductsServices;
 using DigiShop.Core.Services.Products.ReviewsServices;
 using DigiShop.Core.Services.Products.UsedDiscountCodesSerVices;
+using DigiShop.Core.Services.RefreshTokens;
 using DigiShop.Core.Services.Sale.CartItemsServices;
 using DigiShop.Core.Services.Sale.CartsServices;
 using DigiShop.Core.Services.Sale.InvoicesServices;
@@ -148,6 +149,8 @@ builder.Services.AddTransient<IProductFileServices , ProductFileServices>();
 builder.Services.AddTransient<IProductServices , ProductServices>();
 builder.Services.AddTransient<IReviewServices , ReviewServices>();
 builder.Services.AddTransient<UsedDiscountCodeServices , UsedDiscountCodeServices>();
+
+builder.Services.AddTransient<IRefreshTokenServices , RefreshTokenServices>();
 
 var app = builder.Build();
 

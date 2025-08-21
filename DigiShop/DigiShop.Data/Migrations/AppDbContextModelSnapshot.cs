@@ -316,6 +316,37 @@ namespace DigiShop.Data.Migrations
                     b.ToTable("UsedDiscountCode");
                 });
 
+            modelBuilder.Entity("DigiShop.Data.RefreshTokens.RefreshToken", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"), 1L, 1);
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Expires")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("Revoked")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshToken");
+                });
+
             modelBuilder.Entity("DigiShop.Data.Sales.Cart", b =>
                 {
                     b.Property<long>("Id")
@@ -647,6 +678,17 @@ namespace DigiShop.Data.Migrations
                         .WithMany("UsedCodes")
                         .HasForeignKey("DiscountCodeId")
                         .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("DigiShop.Data.RefreshTokens.RefreshToken", b =>
+                {
+                    b.HasOne("DigiShop.Data.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("DigiShop.Data.Sales.Cart", b =>
