@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using DigiShop.Core.ViewModels.ProductViewModel;
+using DigiShop.Core.ViewModels.RefreshTokenViewModel;
 using DigiShop.Core.ViewModels.SaleViewModel;
 using DigiShop.Core.ViewModels.UsersViewModel;
 using DigiShop.Data.Products;
+using DigiShop.Data.RefreshTokens;
 using DigiShop.Data.Sales;
 using DigiShop.Data.Users;
 using System;
@@ -44,6 +46,7 @@ namespace DigiShop.Core.Mapper
 
             CreateMap<Permissions , PermissionViewModel>();
             CreateMap<PermissionViewModel , Permissions>();
+
             #endregion
 
             #region product
@@ -75,6 +78,15 @@ namespace DigiShop.Core.Mapper
 
             CreateMap<Invoice , InvoiceViewModel>();
             CreateMap<InvoiceViewModel , Invoice>();
+            #endregion
+
+            #region TokenRefresh
+            CreateMap<RefreshToken, TokenResponseViewModel>();
+            CreateMap<TokenResponseViewModel, RefreshToken>();
+
+            CreateMap<RefreshToken, TokenRequestViewmModel>();
+            CreateMap<TokenRequestViewmModel, RefreshToken>();
+
             #endregion
         }
     }
