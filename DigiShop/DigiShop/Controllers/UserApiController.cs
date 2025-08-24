@@ -1,14 +1,18 @@
 ﻿using AutoMapper;
 using DigiShop.Core.Security;
+using DigiShop.Core.Services.Users.RolesServices;
 using DigiShop.Core.Services.Users.UsersServices;
 using DigiShop.Core.Tools;
 using DigiShop.Core.ViewModels.UsersViewModel;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authorization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+
+
 
 namespace DigiShop.Controllers
 {
@@ -287,6 +291,127 @@ namespace DigiShop.Controllers
     #endregion
 
     #region Role
+    [Route("api/[controller]")]
+    [ApiController]
+    public class RoleApiController : ControllerBase
+    {
+        private readonly IMapper _mapper;
+        private readonly IRoleServices _roleService;
 
+        public RoleApiController(IMapper mapper , IRoleServices roleService)
+        {
+            _mapper = mapper;
+            _roleService = roleService;
+        }
+
+        public List<RoleViewModel> roleViewModel { get; set; }
+
+
+        [HttpGet]
+        public List<RoleViewModel> GetAllRoles()
+        {
+            roleViewModel = _roleService.GetAllRoles().ToList();
+            return roleViewModel;
+        }
+
+        [HttpGet("{id}")]
+        public ActionResult<RoleViewModel> GetRoleById(long id)
+        {
+            var role = _roleService.GetRoleById(id);
+            if (role == null)
+                return NotFound(role);
+            else
+                return Ok(role);
+        }
+
+        [HttpPost("AddRole")]
+        public async Task<long> AddRole([FromForm] RoleViewModel role)
+        {
+            return await _roleService.AddRole(role);
+
+        }
+
+        [HttpPut("EditRoles")]
+        public async Task<IActionResult> EditRoles(long id, [FromForm] RoleViewModel role)
+        {
+            var ro = _roleService.GetRoleById(id);
+            if (ro == null)
+            {
+                return NotFound("Role not Found!");
+            }
+            await _roleService.EditRole(role);
+
+            return Ok();
+        }
+
+        [HttpDelete("DeleteRole")]
+        public async Task<IActionResult> DeleteRole(long id)
+        {
+            var ro = _roleService.GetRoleById(id);
+
+            if (ro == null)
+            {
+                return NotFound(new { message = " Role Not found !" });
+            }
+            await _roleService.DeleteRole(id);
+
+            return Ok();
+        }
+
+        [HttpGet("GetRolePermissinsByApi")]
+        public async Task<IActionResult> GetRolePermissinsByApi([FromQuery] long roleId)
+        {
+            if (roleId == null)
+            {
+                return NotFound("Role not found!");
+            }
+
+            _roleService.GetRolePermissions(roleId);
+
+            return Ok(roleId);
+        }
+
+
+        [HttpPost("AddPermissionToRoleByApi")]
+        public IActionResult AddRolePermissionByApi(long roleId, [FromQuery] List<long> permissions)
+        {
+            if (permissions == null || !permissions.Any())
+                return BadRequest("Dont get any Permissions!");
+
+            _roleService.AddPermissionsToRole(roleId, permissions);
+
+            return Ok();
+        }
+
+
+        [HttpPut("UpdatePermissionToRoleByApi")]
+        public IActionResult UpdatePermissionToRoleByApi(long roleId, [FromQuery] List<long> permissions)
+        {
+            if (permissions == null || !permissions.Any())
+                return BadRequest("Dont get any Permissions!");
+
+            _roleService.UpdatePermissionsRole(roleId, permissions);
+
+            return Ok();
+        }
+
+
+        [HttpGet("CheckUserPermission")]
+        public IActionResult CheckUserPermission([FromQuery] long permissionId, [FromQuery] string userName)
+        {
+            if (string.IsNullOrEmpty(userName))
+                return BadRequest("Please Write an UserName !");
+
+            bool hasPermission = _roleService.CheckPermission(permissionId, userName);
+            if (hasPermission)
+            {
+                return Ok();
+            }
+            else
+            {
+                return BadRequest("You dont have a permission !");
+            }
+        }
+    }
     #endregion
 }
