@@ -11,8 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-
-
+using DigiShop.Core.Services.Users.PermissionsServices;
 
 namespace DigiShop.Controllers
 {
@@ -403,6 +402,59 @@ namespace DigiShop.Controllers
                 return BadRequest("Please Write an UserName !");
 
             bool hasPermission = _roleService.CheckPermission(permissionId, userName);
+            if (hasPermission)
+            {
+                return Ok();
+            }
+            else
+            {
+                return BadRequest("You dont have a permission !");
+            }
+        }
+    }
+    #endregion
+
+    #region Permissions
+    [Route("api/[controller]")]
+    [ApiController]
+    public class PermissionsApiControler : ControllerBase
+    {
+        private readonly IMapper _mapper;
+        private readonly IPermissionServices _permissionService;
+
+        public PermissionsApiControler(IMapper mapper , IPermissionServices permissionService)
+        {
+            _mapper = mapper;
+            _permissionService = permissionService;
+        }
+
+        public List<PermissionViewModel> permissionViewModel { get; set; }
+
+
+        [HttpGet]
+        public List<PermissionViewModel> GetAllPermissions()
+        {
+            permissionViewModel = _permissionService.GetAllPermission().ToList();
+            return permissionViewModel;
+        }
+
+        [HttpGet("{id}")]
+        public ActionResult<PermissionViewModel> GetPermissionById(long id)
+        {
+            var permission = _permissionService.GetPermissionById(id);
+            if (permission == null)
+                return NotFound(permission);
+            else
+                return Ok(permission);
+        }
+
+        [HttpGet("CheckUserPermission")]
+        public IActionResult CheckUserPermission([FromQuery] int permissionId, [FromQuery] string userName)
+        {
+            if (string.IsNullOrEmpty(userName))
+                return BadRequest("Please Write an UserName !");
+
+            bool hasPermission = _permissionService.CheckPermission(permissionId, userName);
             if (hasPermission)
             {
                 return Ok();
