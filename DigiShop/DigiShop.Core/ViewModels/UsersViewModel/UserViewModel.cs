@@ -16,6 +16,6 @@ namespace DigiShop.Core.ViewModels.UsersViewModel
         public string? phoneNumber { get; set; }
         public string Password { get; set; }
         public string? Avatar { get; set; }
-        public long RoleId { get; set; }
+        public long? RoleId { get; set; }
     }
 }

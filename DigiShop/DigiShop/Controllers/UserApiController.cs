@@ -39,8 +39,8 @@ namespace DigiShop.Controllers
             return userViewModel;
         }
 
-        [HttpGet("id")]
-        public ActionResult<UserViewModel> GetUserById([FromBody]long Id)
+        [HttpGet("{Id}")]
+        public ActionResult<UserViewModel> GetUserById(long Id)
         {
             var user = _userService.GetUserById(Id);
             if(user == null)
@@ -63,20 +63,20 @@ namespace DigiShop.Controllers
 
 
         [HttpGet("GetUserIdByUserName")]
-        public ActionResult<long> GetUserIdByUserName([FromBody]string userName)
+        public ActionResult<long> GetUserIdByUserName([FromQuery]string Name)
         {
-            var user = _userService.UserNameExist(userName);
-            if( user == null)
+            var user = _userService.UserNameExist(Name);
+            if(!user)
             {
                 return NotFound();
             }
 
-            var us = _userService.GetUserIdByUserName(userName);
+            var us = _userService.GetUserIdByUserName(Name);
             return  Ok(us);
         }
 
-        [HttpGet("UserExist")]
-        public IActionResult UserNameExist([FromBody]string userName)
+        [HttpGet("UserNameExist")]
+        public IActionResult UserNameExist([FromQuery]string userName)
         {
             if(userName == null)
             {
@@ -88,7 +88,7 @@ namespace DigiShop.Controllers
         }
 
         [HttpGet("GetUserByProfileId")]
-        public ActionResult<ProfileViewModel> GetUserByProfileId([FromBody] long profileId)
+        public ActionResult<ProfileViewModel> GetUserByProfileId([FromQuery] long profileId)
         {
             var user = _userService.GetUserByIdProfil(profileId);
             if (user == null )
@@ -109,13 +109,12 @@ namespace DigiShop.Controllers
         }
 
         [HttpGet("GetUserByIdChangePassword")]
-        public ActionResult<ChangePasswordViewModel> GetUserByIdChangePassword(long id)
+        public async Task<IActionResult> GetUserByIdChangePassword([FromQuery] ChangePasswordViewModel pass)
         {
-            var user = _userService.GetUserByIdChangePassword(id);
-            if (user == null)
-                return NoContent();
+            var userId = Convert.ToInt64(User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            return Ok(user);
+            var password = _userService.GetUserByIdChangePassword(pass, userId);
+            return Ok(password);
         }
 
         
@@ -360,14 +359,19 @@ namespace DigiShop.Controllers
         [HttpGet("GetRolePermissinsByApi")]
         public async Task<IActionResult> GetRolePermissinsByApi([FromQuery] long roleId)
         {
-            if (roleId == null)
+            if (roleId <= 0)
             {
-                return NotFound("Role not found!");
+                return BadRequest("Invalid RoleId!");
             }
 
-            _roleService.GetRolePermissions(roleId);
+            var permissions = _roleService.GetRolePermissions(roleId);
 
-            return Ok(roleId);
+            if (permissions == null || !permissions.Any())
+            {
+                return NotFound("No permissions found for this role!");
+            }
+
+            return Ok(permissions);
         }
 
 

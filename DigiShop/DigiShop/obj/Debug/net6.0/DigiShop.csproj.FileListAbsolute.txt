@@ -83,3 +83,13 @@ F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\runtimes\win\lib\
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\runtimes\win\lib\netcoreapp3.0\System.Windows.Extensions.dll
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\System.Text.Encodings.Web.dll
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\runtimes\browser\lib\net6.0\System.Text.Encodings.Web.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.DotNet.PlatformAbstractions.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Extensions.Configuration.Abstractions.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Extensions.DependencyModel.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Extensions.Diagnostics.Abstractions.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Extensions.FileProviders.Abstractions.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Extensions.Hosting.Abstractions.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Extensions.ObjectPool.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\System.Diagnostics.DiagnosticSource.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Bcl.AsyncInterfaces.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Bcl.TimeProvider.dll

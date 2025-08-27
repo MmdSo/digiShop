@@ -17,7 +17,7 @@ namespace DigiShop.Data.Users
         public string? phoneNumber { get; set; }
         public string Password { get; set; }
         public string? Avatar { get; set; }
-        public long RoleId { get; set; }
+        public long? RoleId { get; set; }
 
         #region Relations 
         public ICollection<UserRoles> Roles { get; set; }

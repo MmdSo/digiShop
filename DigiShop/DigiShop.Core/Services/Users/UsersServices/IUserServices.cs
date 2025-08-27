@@ -18,7 +18,7 @@ namespace DigiShop.Core.Services.Users.UsersServices
         bool UserNameExist(string Name);
         ProfileViewModel GetUserByIdProfil(long? Id);
         Task<ChangeEmailViewModel> GetUserByIdChangeEmail(long Id);
-        Task<ChangePasswordViewModel> GetUserByIdChangePassword(long? Id);
+        Task GetUserByIdChangePassword(ChangePasswordViewModel pass, long userId);
         Task<long> AddUser(UserViewModel User);
         LoginViewModel Login(LoginViewModel Login);
         Task<long> Register(RegisterViewModel Register);

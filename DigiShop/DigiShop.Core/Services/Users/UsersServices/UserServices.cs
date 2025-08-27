@@ -45,6 +45,9 @@ namespace DigiShop.Core.Services.Users.UsersServices
             }
 
             var person = _mapper.Map<UserViewModel, User>(User);
+
+            person.Password = PasswordHelper.EncodePasswordMd5(person.Password);
+
             await AddEntity(person);
             await SaveChanges();
             return person.Id;
@@ -87,6 +90,9 @@ namespace DigiShop.Core.Services.Users.UsersServices
         public async Task EditUser(UserViewModel User)
         {
             var person = _mapper.Map<UserViewModel, User>(User);
+
+            person.Password = PasswordHelper.EncodePasswordMd5(person.Password);
+
             EditEntity(person);
             await SaveChanges();
         }
@@ -118,14 +124,17 @@ namespace DigiShop.Core.Services.Users.UsersServices
             return Em;
         }
 
-        public async Task<ChangePasswordViewModel> GetUserByIdChangePassword(long? Id)
+        public async Task GetUserByIdChangePassword(ChangePasswordViewModel pass, long userId)
         {
-            var user = await GetEntityByIdAsync(Id);
+            var person = _context.User.FirstOrDefault(u => u.Id == userId);
+            if (person.Password == PasswordHelper.EncodePasswordMd5(pass.CurrentPassword))
+            {
+                person.Password = PasswordHelper.EncodePasswordMd5(pass.NewPassword);
+            }
 
-            var pass = _mapper.Map<User, ChangePasswordViewModel>(user);
-            pass.CurrentPassword = user.Password;
 
-            return pass;
+            EditEntity(person);
+            await SaveChanges();
         }
 
         public ProfileViewModel GetUserByIdProfil(long? Id)
