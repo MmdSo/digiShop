@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using DigiShop.Core.Services.Products.DiscountCodesServices;
 using DigiShop.Core.Services.Products.ProductsServices;
+using DigiShop.Core.Services.Products.UsedDiscountCodesSerVices;
 using DigiShop.Core.ViewModels.ProductViewModel;
+using DigiShop.Core.ViewModels.UsersViewModel;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -188,7 +190,7 @@ namespace DigiShop.Controllers
         }
 
 
-        [HttpPost("DeleteCode")]
+        [HttpDelete("DeleteCode")]
         public async Task<IActionResult> DeleteCode(long id)
         {
             var code = _discountCodeService.GetDiscountCodeById(id);
@@ -204,5 +206,61 @@ namespace DigiShop.Controllers
         }
     }
 
+    #endregion
+
+    #region UsedDiscountCode
+    [Route("api/[controller]")]
+    [ApiController]
+    public class UsedDiscountCodeApiController : ControllerBase
+    {
+        private readonly IMapper _mapper;
+        private readonly IUsedDiscountCodeServices _usedCodeServices;
+
+        public UsedDiscountCodeApiController(IMapper mapper , IUsedDiscountCodeServices usedCodeServices)
+        {
+            _mapper = mapper;
+            _usedCodeServices = usedCodeServices;
+        }
+
+        [HttpGet("GetAllUsedCodesByUserId/{userId}")]
+        public ActionResult<IEnumerable<UsedDiscountCodeViewModel>> GetAllUsedCodesByUserId(long userId)
+        {
+            
+            var usedCodes = _usedCodeServices.GetAllByUserId(userId);
+
+            if (usedCodes == null || !usedCodes.Any())
+                return NotFound("not found any discount code for this user");
+
+            return Ok(usedCodes);
+        }
+
+        [HttpGet("GetAllUsedCodesByCodeId/{codeId}")]
+        public ActionResult<IEnumerable<UsedDiscountCodeViewModel>> GetAllUsedCodesByCodeId(long codeId)
+        {
+
+            var usedCodes = _usedCodeServices.GetAllByCodeId(codeId);
+
+            if (usedCodes == null || !usedCodes.Any())
+                return NotFound("not found any discount code for this Code");
+
+            return Ok(usedCodes);
+        }
+
+
+        [HttpDelete("DeleteUsedCode")]
+        public async Task<IActionResult> DeleteUsedCode(long id)
+        {
+            var code = _usedCodeServices.DeleteCode(id);
+
+            if (code == null)
+            {
+                return NotFound(new { message = "Not found !" });
+            }
+
+            await _usedCodeServices.DeleteCode(id);
+
+            return Ok();
+        }
+    }
     #endregion
 }

@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace DigiShop.Core.Services.Products.UsedDiscountCodesSerVices
 {
-    internal interface IUsedDiscountCodeServices : IGenericRepository<UsedDiscountCode>
+    public interface IUsedDiscountCodeServices : IGenericRepository<UsedDiscountCode>
     {
         IEnumerable<UsedDiscountCodeViewModel> GetAllByUserId(long UserId);
         IEnumerable<UsedDiscountCodeViewModel> GetAllByCodeId(long CodeId);
