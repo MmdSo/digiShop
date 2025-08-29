@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using DigiShop.Core.Services.Products.DiscountCodesServices;
+using DigiShop.Core.Services.Products.DownloadTokensServices;
 using DigiShop.Core.Services.Products.ProductsServices;
 using DigiShop.Core.Services.Products.UsedDiscountCodesSerVices;
 using DigiShop.Core.ViewModels.ProductViewModel;
@@ -168,13 +169,13 @@ namespace DigiShop.Controllers
 
 
         [HttpPost("AddDiscountCode")]
-        public async Task<long> AddDiscountCode(DiscountCodeViewModel code)
+        public async Task<long> AddDiscountCode([FromQuery] DiscountCodeViewModel code)
         {
             return await _discountCodeService.AddDiscountCode(code);
         }
 
         [HttpPut("EditDiscountCode")]
-        public async Task<IActionResult> EditDiscountCode(DiscountCodeViewModel code , long id)
+        public async Task<IActionResult> EditDiscountCode([FromQuery] DiscountCodeViewModel code , long id)
         {
             var existCode = _discountCodeService.GetDiscountCodeById(id);
             if (existCode == null)
@@ -191,7 +192,7 @@ namespace DigiShop.Controllers
 
 
         [HttpDelete("DeleteCode")]
-        public async Task<IActionResult> DeleteCode(long id)
+        public async Task<IActionResult> DeleteCode([FromQuery] long id)
         {
             var code = _discountCodeService.GetDiscountCodeById(id);
 
@@ -223,7 +224,7 @@ namespace DigiShop.Controllers
         }
 
         [HttpGet("GetAllUsedCodesByUserId/{userId}")]
-        public ActionResult<IEnumerable<UsedDiscountCodeViewModel>> GetAllUsedCodesByUserId(long userId)
+        public ActionResult<IEnumerable<UsedDiscountCodeViewModel>> GetAllUsedCodesByUserId([FromQuery]long userId)
         {
             
             var usedCodes = _usedCodeServices.GetAllByUserId(userId);
@@ -235,7 +236,7 @@ namespace DigiShop.Controllers
         }
 
         [HttpGet("GetAllUsedCodesByCodeId/{codeId}")]
-        public ActionResult<IEnumerable<UsedDiscountCodeViewModel>> GetAllUsedCodesByCodeId(long codeId)
+        public ActionResult<IEnumerable<UsedDiscountCodeViewModel>> GetAllUsedCodesByCodeId([FromQuery] long codeId)
         {
 
             var usedCodes = _usedCodeServices.GetAllByCodeId(codeId);
@@ -260,6 +261,145 @@ namespace DigiShop.Controllers
             await _usedCodeServices.DeleteCode(id);
 
             return Ok();
+        }
+    }
+    #endregion
+
+    #region DownloadToken
+    [Route("api/[controller]")]
+    [ApiController]
+    public class DownloadTokenApiController : ControllerBase
+    {
+        private readonly IMapper _mapper;
+        private readonly IDownloadTokenServices _downloadTokenService;
+
+        public DownloadTokenApiController(IMapper mapper , IDownloadTokenServices downloadTokenService)
+        {
+            _mapper = mapper;
+            _downloadTokenService = downloadTokenService;
+        }
+
+        public List<DownloadTokenViewModel> downloadTokenViewModel { get; set; }
+
+
+        [HttpGet]
+        public List<DownloadTokenViewModel> GetAllTokens()
+        {
+            downloadTokenViewModel = _downloadTokenService.GetAllTokens().ToList();
+            return downloadTokenViewModel;
+        }
+
+
+        [HttpGet("{id}")]
+        public ActionResult<DownloadTokenViewModel> GetTokenById(long id)
+        {
+            var token = _downloadTokenService.GetTokenById(id);
+            if (token == null)
+                return NotFound();
+            else
+                return Ok(token);
+        }
+
+
+        [HttpGet("GetTokenByProductId")]
+        public async Task<ActionResult<DownloadTokenViewModel>> GetTokenByProductId([FromQuery] long productId)
+        {
+            var token = _downloadTokenService.GetTokensByProductId(productId);
+
+            if (token == null)
+                return NotFound();
+            else
+                return Ok();
+        }
+
+
+        [HttpPost("AddDownloadToken")]
+        public async Task<long> AddDownloadToken([FromQuery] DownloadTokenViewModel token)
+        {
+            return await _downloadTokenService.AddTokens(token);
+        }
+
+
+        [HttpPut("EditDownloadToken")]
+        public async Task<IActionResult> EditDownloadToken([FromQuery] DownloadTokenViewModel token , long id)
+        {
+            var existToken = _downloadTokenService.GetTokenById(id);
+            if (existToken == null)
+                return NotFound("Download token not found!");
+
+            existToken.UserId = token.UserId;
+            existToken.IsUsed = token.IsUsed;
+            existToken.ProductFileId = token.ProductFileId;
+            existToken.Token = token.Token;
+            existToken.ExpireAt = token.ExpireAt;
+
+
+            await _downloadTokenService.EditToken(token);
+            return Ok();
+        }
+
+
+        [HttpDelete("DeleteToken")]
+        public async Task<IActionResult> DeleteToken(long id)
+        {
+            var token = _downloadTokenService.GetTokenById(id);
+            if (token == null)
+                return NotFound(new { message = "Not found !" });
+
+            await _downloadTokenService.DeleteToken(id);
+            return Ok();
+        }
+
+
+        [HttpGet("CheckDownloadToken")]
+        public async Task<ActionResult<bool>> CheckDownloadToken(string token)
+        {
+            var tok =await _downloadTokenService.IsValidToken(token);
+            if (!tok)
+            {
+                return NotFound("token is invalid or expired!");
+            }
+
+            return Ok();
+        }
+
+        [HttpGet("GetTokenByValue")]
+        public async Task<ActionResult<DownloadTokenViewModel>> GetTokenByValue(string token)
+        {
+            var tok = _downloadTokenService.GetTokenByValue(token);
+            if(tok == null)
+            {
+                return NotFound();
+            }
+
+            return Ok();
+        }
+
+
+        [HttpPost("InvalidateDownloadToken")]
+        public async Task<IActionResult> InvalidateDownloadToken(string token)
+        {
+            if (string.IsNullOrEmpty(token))
+                BadRequest();
+
+            var tok = _downloadTokenService.InvalidateToken(token);
+
+            return Ok(tok);
+        }
+
+
+        [HttpPost("GenerateDownloadToken")]
+        public async Task<IActionResult> GenerateDownloadToken(long productId ,long userId)
+        {
+            var validfor = TimeSpan.FromMinutes(30);
+
+            var token = await _downloadTokenService.GenerateToken(productId, validfor, userId);
+
+            return Ok(new
+            {
+                Token = token,
+                ExpireAt = DateTime.UtcNow.Add(validfor)
+            });
         }
     }
     #endregion
