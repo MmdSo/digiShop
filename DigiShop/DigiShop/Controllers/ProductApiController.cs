@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using DigiShop.Core.Services.Products.DiscountCodesServices;
 using DigiShop.Core.Services.Products.DownloadTokensServices;
+using DigiShop.Core.Services.Products.OrderItemsServices;
 using DigiShop.Core.Services.Products.ProductsServices;
 using DigiShop.Core.Services.Products.UsedDiscountCodesSerVices;
 using DigiShop.Core.ViewModels.ProductViewModel;
@@ -352,7 +353,7 @@ namespace DigiShop.Controllers
 
 
         [HttpGet("CheckDownloadToken")]
-        public async Task<ActionResult<bool>> CheckDownloadToken(string token)
+        public async Task<ActionResult<bool>> CheckDownloadToken([FromQuery] string token)
         {
             var tok =await _downloadTokenService.IsValidToken(token);
             if (!tok)
@@ -364,7 +365,7 @@ namespace DigiShop.Controllers
         }
 
         [HttpGet("GetTokenByValue")]
-        public async Task<ActionResult<DownloadTokenViewModel>> GetTokenByValue(string token)
+        public async Task<ActionResult<DownloadTokenViewModel>> GetTokenByValue([FromQuery] string token)
         {
             var tok = _downloadTokenService.GetTokenByValue(token);
             if(tok == null)
@@ -377,7 +378,7 @@ namespace DigiShop.Controllers
 
 
         [HttpPost("InvalidateDownloadToken")]
-        public async Task<IActionResult> InvalidateDownloadToken(string token)
+        public async Task<IActionResult> InvalidateDownloadToken([FromQuery] string token)
         {
             if (string.IsNullOrEmpty(token))
                 BadRequest();
@@ -389,7 +390,7 @@ namespace DigiShop.Controllers
 
 
         [HttpPost("GenerateDownloadToken")]
-        public async Task<IActionResult> GenerateDownloadToken(long productId ,long userId)
+        public async Task<IActionResult> GenerateDownloadToken([FromQuery] long productId , [FromQuery] long userId)
         {
             var validfor = TimeSpan.FromMinutes(30);
 
@@ -400,6 +401,90 @@ namespace DigiShop.Controllers
                 Token = token,
                 ExpireAt = DateTime.UtcNow.Add(validfor)
             });
+        }
+    }
+    #endregion
+
+    #region OrderItems
+    [Route("api/[controller]")]
+    [ApiController]
+    public class OrderItemsApiController : ControllerBase
+    {
+        private readonly IMapper _mapper;
+        private readonly IOrderItemServices _orderItemService;
+
+        public OrderItemsApiController(IMapper mapper , IOrderItemServices orderItemService)
+        {
+            _mapper = mapper;
+            _orderItemService = orderItemService;
+        }
+
+        public List<OrderItemViewModel> itemViewModel { get; set; }
+
+        [HttpGet]
+        public List<OrderItemViewModel> GetAllItems()
+        {
+            itemViewModel = _orderItemService.GetAllItems().ToList();
+            return itemViewModel;
+        }
+
+        [HttpGet("{id}")]
+        public ActionResult<OrderItemViewModel> GetItemByid(long id)
+        {
+            var item = _orderItemService.GetOrderItemById(id);
+            if(item == null)
+                return NotFound();
+            else
+                return Ok(item);
+        }
+
+        [HttpGet("GetItemsByOrderId")]
+        public async Task<IActionResult> GetItemsByOrderId([FromQuery]long orderId)
+        {
+            var items = _orderItemService.GetItemsByOrderId(orderId);
+
+            if (items == null)
+                return NotFound();
+
+            return Ok(items);
+        }
+
+        [HttpPost("AddItems")]
+        public async Task<long> AddItems([FromQuery]OrderItemViewModel item)
+        {
+            return await _orderItemService.AddItem(item);
+        }
+
+        [HttpPut("EditItems")]
+        public async Task<IActionResult> EditItems([FromQuery] OrderItemViewModel item, long id)
+        {
+            var existItem = _orderItemService.GetOrderItemById(id);
+            if (existItem == null)
+                return NotFound("item dont exist");
+
+            existItem.OrderId = item.OrderId;
+            existItem.Price = item.Price;
+            existItem.Quantity = item.Quantity;
+            existItem.TotalPrice = item.TotalPrice;
+            existItem.ProductId = item.ProductId;
+
+            await _orderItemService.EditItem(existItem);
+            return Ok();
+        }
+
+        [HttpDelete("DeleteItem")]
+        public async Task<IActionResult> DeleteItem(long id)
+        {
+            var item = _orderItemService.GetOrderItemById(id);
+
+            if (item == null)
+            {
+                return NotFound(new { message = "Not found !" });
+            }
+
+            await _orderItemService.DeleteItem(id);
+
+            return Ok();
         }
     }
     #endregion
