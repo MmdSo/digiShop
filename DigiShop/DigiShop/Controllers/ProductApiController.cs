@@ -3,6 +3,7 @@ using DigiShop.Core.Services.Products.DiscountCodesServices;
 using DigiShop.Core.Services.Products.DownloadTokensServices;
 using DigiShop.Core.Services.Products.OrderItemsServices;
 using DigiShop.Core.Services.Products.OrdersServices;
+using DigiShop.Core.Services.Products.ProductFilesServices;
 using DigiShop.Core.Services.Products.ProductsServices;
 using DigiShop.Core.Services.Products.UsedDiscountCodesSerVices;
 using DigiShop.Core.ViewModels.ProductViewModel;
@@ -595,5 +596,89 @@ namespace DigiShop.Controllers
             return Ok();
         }
     }
+    #endregion
+
+    #region productFile
+    [Route("api/[controller]")]
+    [ApiController]
+    public class ProductFileApiController : ControllerBase
+    {
+        private readonly IProductFileServices _productsService;
+
+        public ProductFileApiController(IProductFileServices productsService)
+        {
+            _productsService = productsService;
+        }
+
+        public List<ProductFileViewModel> productFileViewModels { get; set; }
+
+        [HttpGet]
+        public List<ProductFileViewModel> GetAllProductFile()
+        {
+            productFileViewModels = _productsService.GetAllFiles().ToList();
+            return productFileViewModels;
+        }
+
+        
+        [HttpGet("{id}")]
+        public ActionResult<ProductFileViewModel> GetFileById(long id)
+        {
+            var file = _productsService.GetFileById(id);
+            if (file == null)
+                return NotFound(file);
+            else
+                return Ok();
+        }
+
+
+        [HttpGet("GetFileByProductId")]
+        public async Task<IActionResult> GetFileByProductId([FromQuery]long productId)
+        {
+            var file = _productsService.GetFilesByProuctId(productId);
+            if (file == null)
+                return NotFound(file);
+            else
+                return Ok();
+        }
+
+
+        [HttpPost("AddProductFile")]
+        public async Task<long> AddProductFile([FromQuery]ProductFileViewModel file)
+        {
+            return await _productsService.AddProductFiles(file);
+        }
+
+
+        [HttpPut("EditProductFile")]
+        public async Task<IActionResult> EditProductFile([FromQuery] ProductFileViewModel file , long id)
+        {
+            var existFile = _productsService.GetFileById(id);
+            if (existFile == null) return NotFound();
+
+            existFile.ProductId =  file.ProductId;
+            existFile.Format = file.Format;
+            existFile.FileName = file.FileName;
+
+            await _productsService.EditProductFile(existFile);
+            return Ok();
+        }
+
+
+        [HttpDelete("DeleteFile")]
+        public async Task<IActionResult> DeleteFile(long id)
+        {
+            var file = _productsService.GetFileById(id);
+
+            if (file == null)
+            {
+                return NotFound(new { message = "Not found !" });
+            }
+
+            await _productsService.DeleteFile(id);
+
+            return Ok();
+        }
+    }
+
     #endregion
 }
