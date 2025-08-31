@@ -2,10 +2,12 @@
 using DigiShop.Core.Services.Products.DiscountCodesServices;
 using DigiShop.Core.Services.Products.DownloadTokensServices;
 using DigiShop.Core.Services.Products.OrderItemsServices;
+using DigiShop.Core.Services.Products.OrdersServices;
 using DigiShop.Core.Services.Products.ProductsServices;
 using DigiShop.Core.Services.Products.UsedDiscountCodesSerVices;
 using DigiShop.Core.ViewModels.ProductViewModel;
 using DigiShop.Core.ViewModels.UsersViewModel;
+using DigiShop.Data.Context;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -483,6 +485,112 @@ namespace DigiShop.Controllers
             }
 
             await _orderItemService.DeleteItem(id);
+
+            return Ok();
+        }
+    }
+    #endregion
+
+    #region Orders
+    [Route("api/[controller]")]
+    [ApiController]
+    public class OrderApiController : ControllerBase
+    {
+        private readonly IMapper _mapper;
+        private readonly IOrderServices _orderService;
+        private readonly AppDbContext _context;
+
+        public OrderApiController(IMapper mapper , IOrderServices orderService , AppDbContext context)
+        {
+            _mapper = mapper;
+            _orderService = orderService;
+            _context = context;
+        }
+
+        public List<OrderViewModel> orderViewModel { get; set; }
+
+        [HttpGet]
+        public List<OrderViewModel> GetAllOrders()
+        {
+            orderViewModel = _orderService.GetAllOrders().ToList();
+            return orderViewModel;
+        }
+
+        [HttpGet("{id}")]
+        public ActionResult<OrderViewModel> GetOrderById([FromQuery]long id)
+        {
+            var order = _orderService.GetOrderById(id);
+            if (order == null)
+                return NotFound();
+            else
+                return Ok();
+        }
+
+        [HttpGet("GetOrdersByUserId")]
+        public async Task<IActionResult> GetOrdersByUserId([FromQuery]long userId)
+        {
+            var order = _orderService.GetAllOrdersByUserId(userId);
+            if (order == null)
+                return NotFound();
+            else
+                return Ok();
+        }
+
+        [HttpPost("AddOrder")]
+        public async Task<long> AddOrder([FromForm] OrderViewModel order)
+        {
+            return await _orderService.AddOrder(order);
+        }
+
+        [HttpPut("EditOrder")]
+        public async Task<IActionResult> EditOrder(OrderViewModel order , long id)
+        {
+            var existOrder = _orderService.GetOrderById(id);
+            if (existOrder == null)
+                return NotFound("The order not found");
+
+            existOrder.UserId = order.UserId;
+            existOrder.TotalPrice = order.TotalPrice;
+
+            await _orderService.EditOrder(existOrder);
+            return Ok();
+        }
+
+        [HttpDelete("DeleteOrder")]
+        public async Task<IActionResult> DeleteOrder(long id)
+        {
+            var order = _orderService.GetOrderById(id);
+
+            if (order == null)
+            {
+                return NotFound(new { message = "Not found !" });
+            }
+
+            await _orderService.DeleteOrder(id);
+
+            return Ok();
+        }
+
+        [HttpPost("AddItemtoOrder")]
+        public async Task<IActionResult> AddItemtoOrder(long orderId , [FromQuery] OrderItemViewModel orderItem)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            await _orderService.AddItemToOrder(orderItem , orderId);
+
+            return Ok();
+        }
+
+
+        [HttpDelete("RemoveItemFromOrder")]
+        public async Task<IActionResult> RemoveItemFromOrder(long orderId , long ItemId)
+        {
+            var item = _context.OrderItems.FirstOrDefault(o => o.Id == ItemId && o.OrderId == orderId);
+            if (item == null)
+                return NotFound("Item not Found");
+
+            await _orderService.RemoveItemInOrder(orderId , ItemId);
 
             return Ok();
         }
