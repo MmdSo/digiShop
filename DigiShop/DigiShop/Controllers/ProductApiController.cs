@@ -5,6 +5,7 @@ using DigiShop.Core.Services.Products.OrderItemsServices;
 using DigiShop.Core.Services.Products.OrdersServices;
 using DigiShop.Core.Services.Products.ProductFilesServices;
 using DigiShop.Core.Services.Products.ProductsServices;
+using DigiShop.Core.Services.Products.ReviewsServices;
 using DigiShop.Core.Services.Products.UsedDiscountCodesSerVices;
 using DigiShop.Core.ViewModels.ProductViewModel;
 using DigiShop.Core.ViewModels.UsersViewModel;
@@ -680,5 +681,111 @@ namespace DigiShop.Controllers
         }
     }
 
+    #endregion
+
+    #region Review
+    [Route("api/[controller]")]
+    [ApiController]
+    public class ReviewApiController : ControllerBase
+    {
+        private readonly IReviewServices _reviewService;
+        private readonly IMapper _mapper;
+
+        public ReviewApiController(IMapper mapper ,IReviewServices reviewService)
+        {
+            _reviewService = reviewService;
+            _mapper = mapper;
+        }
+
+        public List<ReviewViewModel> reviewViewModel { get; set; }
+
+
+        [HttpGet]
+        public List<ReviewViewModel> GetAllReviews()
+        {
+            reviewViewModel = _reviewService.GetAllReviews().ToList();
+            return reviewViewModel;
+        }
+
+
+        [HttpGet("GetReviewByProductId")]
+        public async Task<IActionResult> GetReviewByProductId([FromQuery]long productId)
+        {
+            var review = _reviewService.GetReviewsByProductId(productId);
+            if (review == null)
+                return NotFound();
+            else
+                return Ok();
+        }
+
+
+        [HttpGet("GetReviewByUserId")]
+        public async Task<IActionResult> GetReviewByUserId([FromQuery]long userId)
+        {
+            var review = _reviewService.GetReviewsByUserId(userId);
+            if (review == null)
+                return NotFound();
+            else
+                return Ok();
+        }
+
+
+        [HttpGet("GetAverageRating")]
+        public ActionResult<double> GetAverageRating([FromQuery] long productId)
+        {
+            var rating = _reviewService.GetAvarageRating(productId);
+
+            return Ok(rating);
+        }
+
+        [HttpGet("{id}")]
+        public ActionResult<ReviewViewModel> GetReviewById(long id)
+        {
+            var review = _reviewService.GetReviewById(id);
+            if (review == null)
+                return NotFound();
+            else
+                return Ok();
+        }
+
+
+        [HttpPost("AddReview")]
+        public async Task<long> AddReview([FromQuery]ReviewViewModel review)
+        {
+            return await _reviewService.AddReviews(review);
+        }
+
+
+        [HttpPut("EditReview")]
+        public async Task<IActionResult> EditReview([FromQuery] ReviewViewModel review , long id)
+        {
+            var existReview = _reviewService.GetEntityById(id);
+            if (existReview == null) return NotFound();
+
+            existReview.Comment = review.Comment;
+            existReview.IsApproved = review.IsApproved;
+
+            var rev = _mapper.Map<ReviewViewModel>(existReview);
+            await _reviewService.EditReview(rev);
+
+            return Ok(rev);
+        }
+
+
+        [HttpDelete("DeleteReview")]
+        public async Task<IActionResult> DeleteReview([FromQuery]long id)
+        {
+            var review = _reviewService.GetReviewById(id);
+
+            if (review == null)
+            {
+                return NotFound(new { message = "Not found !" });
+            }
+
+            await _reviewService.DeleteReview(id);
+
+            return Ok();
+        }
+    }
     #endregion
 }
