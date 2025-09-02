@@ -1,4 +1,5 @@
 ﻿using DigiShop.Core.Services.Sale.CartItemsServices;
+using DigiShop.Core.Services.Sale.CartsServices;
 using DigiShop.Core.ViewModels.SaleViewModel;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -117,6 +118,87 @@ namespace DigiShop.Controllers
                 CartId = cartId,
                 TotalPrice = total
             });
+        }
+    }
+    #endregion
+
+    #region cart
+    [Route("api/[controller]")]
+    [ApiController]
+    public class CartApiController : ControllerBase
+    {
+        private readonly ICartServices _cartService;
+
+        public CartApiController(ICartServices cartService)
+        {
+            _cartService = cartService;
+        }
+
+
+        public List<CartViewModel> cartViewModel { get; set; }
+
+        [HttpGet]
+        public List<CartViewModel> GetAllCarts()
+        {
+            cartViewModel = _cartService.GetAllCarts().ToList();
+            return cartViewModel;
+        }
+
+
+        [HttpGet("{id}")]
+        public ActionResult<CartViewModel> GetCartById(long id)
+        {
+            var cart = _cartService.GetCartById(id);
+            if (cart == null)
+                return NotFound();
+            else
+                return Ok(cart);
+        }
+
+
+        [HttpGet("GetActivCartByUserId")]
+        public async Task<IActionResult> GetActivCartByUserId([FromQuery]long userId)
+        {
+            var cart = _cartService.GetActivCartByUSerId(userId);
+            if (cart == null)
+                return NotFound();
+            else
+                return Ok(cart);
+        }
+
+
+        [HttpPost("AddCart")]
+        public async Task<long> AddCart([FromQuery]CartViewModel cart)
+        {
+            return await _cartService.AddCart(cart);
+        }
+
+
+
+        [HttpPut("EditCart0")]
+        public async Task<IActionResult> EditCart([FromQuery] CartViewModel cart , long id)
+        {
+            var existCart = _cartService.GetCartById(id);
+            if(existCart ==null) return NotFound();
+
+            existCart.UserId = cart.UserId;
+
+            await _cartService.EditCart(existCart);
+            return Ok(existCart);
+        }
+
+
+        [HttpDelete("DeleteCart")]
+        public async Task<IActionResult> DeleteCart(long id)
+        {
+            var cart = _cartService.GetCartById(id);
+            if (cart == null)
+            {
+                return NotFound(new { message = "Not found !" });
+            }
+
+            await _cartService.DeleteCart(id);
+            return Ok();
         }
     }
     #endregion
