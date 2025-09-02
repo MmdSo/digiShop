@@ -10,8 +10,8 @@ namespace DigiShop.Core.Security
 
     public class PermissionCheckerAttribute : AuthorizeAttribute, IAuthorizationFilter
     {
-        private IPermissionServices _permissionService;
-        private int _permissionId = 0;
+        private readonly int _permissionId;
+
         public PermissionCheckerAttribute(int permissionId)
         {
             _permissionId = permissionId;
@@ -19,20 +19,22 @@ namespace DigiShop.Core.Security
 
         public void OnAuthorization(AuthorizationFilterContext context)
         {
-            _permissionService =
+            var permissionService =
                 (IPermissionServices)context.HttpContext.RequestServices.GetService(typeof(IPermissionServices));
-            if (context.HttpContext.User.Identity.IsAuthenticated)
-            {
-                string userName = context.HttpContext.User.Identity.Name;
 
-                if (!_permissionService.CheckPermission(_permissionId, userName))
-                {
-                    context.Result = new RedirectResult("/Account/Login");
-                }
-            }
-            else
+            
+            if (context.HttpContext.User.Identity?.IsAuthenticated != true)
             {
-                //context.Result = new RedirectResult("/Account/Login");
+                context.Result = new UnauthorizedResult(); 
+                return;
+            }
+
+            var userName = context.HttpContext.User.Identity?.Name;
+
+            
+            if (!permissionService.CheckPermission(_permissionId, userName))
+            {
+                context.Result = new ForbidResult(); 
             }
         }
     }
