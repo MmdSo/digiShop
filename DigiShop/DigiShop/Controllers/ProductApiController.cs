@@ -54,9 +54,17 @@ namespace DigiShop.Controllers
         }
 
         [HttpPost("AddProduct")]
-        public async Task<long> AddProduct([FromQuery] ProductViewModel product)
+        public async Task<long> AddProduct([FromQuery] ProductViewModel product , IFormFile productImage)
         {
-           return await _productservice.AddProduct(product);
+            string fileName = NameGenerator.GenerateUniqCode() + Path.GetExtension(productImage.FileName);
+            string imagePath = Path.Combine(Directory.GetCurrentDirectory(), "Images/ProductImage", fileName);
+
+            using (var stream = new FileStream(imagePath, FileMode.Create))
+            {
+                await productImage.CopyToAsync(stream);
+            }
+
+            return await _productservice.AddProduct(product , productImage);
         }
 
 
@@ -708,6 +716,16 @@ namespace DigiShop.Controllers
             await _productsService.DeleteFile(id);
 
             return Ok();
+        }
+
+        [HttpGet("GetProductByTitle")]
+        public async Task<ActionResult<ProductViewModel>> GetProductByTitle([FromQuery] string productName)
+        {
+            var product = _productsService.GetFileByTitle(productName);
+            if (product == null)
+                return NotFound(new { message = productName });
+            else
+                return Ok(product);
         }
     }
 

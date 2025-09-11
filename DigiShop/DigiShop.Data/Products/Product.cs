@@ -14,6 +14,7 @@ namespace DigiShop.Data.Products
         public string Volume { get; set; }
         public decimal Price { get; set; }
         public bool IsFree { get; set; }
+        public string? ProductImage { get; set; }
 
         #region relations
         public ICollection<ProductFile> Files { get; set; }

@@ -18,5 +18,6 @@ namespace DigiShop.Core.Services.Products.ProductFilesServices
         Task<long> AddProductFiles(ProductFileViewModel file , IFormFile Pfile);
         Task EditProductFile(ProductFileViewModel file);
         Task DeleteFile(long Id);
+        Task<IEnumerable<ProductFileViewModel>> GetFileByTitle(string? title);
     }
 }

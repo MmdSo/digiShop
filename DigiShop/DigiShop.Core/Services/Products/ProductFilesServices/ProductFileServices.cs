@@ -72,6 +72,12 @@ namespace DigiShop.Core.Services.Products.ProductFilesServices
             return file;
         }
 
+        public async Task<IEnumerable<ProductFileViewModel>> GetFileByTitle(string? title)
+        {
+            var file = GetAllFiles().Where(p => p.FileName.ToLower().Contains(title.ToLower()));
+            return file;
+        }
+
         public async Task<IEnumerable<ProductFileViewModel>> GetFilesByProuctId(long ProductId)
         {
             var file = _mapper.Map<IEnumerable<ProductFile>, IEnumerable<ProductFileViewModel>>(GetAll().Where(f => f.ProductId == ProductId));
