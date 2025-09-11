@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "Hash": "wNMOcfMaDukPi+McQkdv6sYRrUIq8Ln+aDiml6fkj70=",
+  "Hash": "SwkLhs0S6qSnH9kFSxn32UeNJvEc+wz4Jyj9AxXxy98=",
   "Source": "DigiShop",
   "BasePath": "_content/DigiShop",
   "Mode": "Default",
@@ -29,6 +29,14 @@
       "AdditionalBuildPropertiesToRemove": "WebPublishProfileFile;TargetFramework;RuntimeIdentifier"
     }
   ],
-  "DiscoveryPatterns": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "DigiShop\\wwwroot",
+      "Source": "DigiShop",
+      "ContentRoot": "F:\\github\\DigiShop\\DigiShop\\DigiShop\\DigiShop\\wwwroot\\",
+      "BasePath": "_content/DigiShop",
+      "Pattern": "**"
+    }
+  ],
   "Assets": []
 }

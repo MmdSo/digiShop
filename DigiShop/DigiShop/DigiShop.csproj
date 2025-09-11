@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <Folder Include="Images\Avatar\" />
+    <Folder Include="ProductFiles\" />
   </ItemGroup>
 
 </Project>

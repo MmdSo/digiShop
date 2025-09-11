@@ -141,6 +141,10 @@ namespace DigiShop.Controllers
             if (login.UserName != null && pass != null)
             {
                 var user = _userService.Login(login);
+                if(user == null)
+                {
+                    return NotFound();
+                }
 
                 var tokenHandler = new JwtSecurityTokenHandler();
                 var key = Encoding.UTF8.GetBytes(_config["JwtSettings:Key"]);

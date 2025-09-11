@@ -12,5 +12,7 @@ namespace DigiShop.Core.ViewModels.ProductViewModel
         public long ProductId { get; set; }
         public string FileName { get; set; }
         public string Format { get; set; }
+        public string? FileData { get; set; }
+        public string Volume { get; set; }
     }
 }

@@ -4,6 +4,7 @@ using DigiShop.Core.ViewModels.ProductViewModel;
 using DigiShop.Data.Context;
 using DigiShop.Data.Products;
 using DigiShop.Data.Repository;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,24 +18,38 @@ namespace DigiShop.Core.Services.Products.OrdersServices
         private readonly IMapper _mapper;
         private readonly AppDbContext _context;
         private readonly IOrderItemServices _orderServices;
-        public OrderServices(AppDbContext context , IMapper mapper) : base(context)
+        public OrderServices(AppDbContext context , IMapper mapper , IOrderItemServices orderServices) : base(context)
         {
             _context = context;
             _mapper = mapper;
+            _orderServices = orderServices;
         }
 
-        public async Task AddItemToOrder(OrderItemViewModel order, long OrderId)
+        public async Task AddItemToOrder(OrderItemViewModel item, long UserId)
         {
-            var or = GetOrderById(OrderId);
-            if (or == null)
+            var order = GetOpenOrder(UserId); 
+            if(order == null)
             {
-                return;
+                order = await CreateOrder(UserId);
             }
-            var orderItem = _mapper.Map<OrderItemViewModel>(order);
-            orderItem.OrderId = OrderId;
 
-            await _orderServices.AddItem(orderItem);
-            await _orderServices.SaveChanges(); 
+            var product = _context.Product.FirstOrDefault(p => p.Id == item.ProductId);
+            if (product == null)
+                throw new Exception("product not found");
+
+
+            item.OrderId = order.Id;
+            item.Price = product.Price;
+            item.ProductName = product.Title;
+            item.TotalPrice = item.Price * item.Quantity;
+
+
+            await _orderServices.AddItem(item);
+
+            order.TotalPrice = _context.OrderItems.Where(i => i.OrderId == order.Id).Sum(i => i.TotalPrice);
+
+            EditEntity(order);
+            await SaveChanges();
         }
 
         public async Task<long> AddOrder(OrderViewModel order)
@@ -92,5 +107,28 @@ namespace DigiShop.Core.Services.Products.OrdersServices
             _context.OrderItems.Remove(item);
             await SaveChanges();
         }
+
+
+        public Order GetOpenOrder(long userId)
+        {
+            return _context.Order.Include(o => o.Items).FirstOrDefault(o => o.UserId == userId && !o.IsPayed && !o.IsDeleted);
+        }
+
+
+        public async Task<Order> CreateOrder(long userId)
+        {
+            var order = new Order
+            {
+                UserId = userId,
+                TotalPrice = 0,
+                IsPayed = false,
+                IsDeleted = false
+            };
+            await AddEntity(order);
+            await SaveChanges();
+            return order;
+        }
+
+
     }
 }

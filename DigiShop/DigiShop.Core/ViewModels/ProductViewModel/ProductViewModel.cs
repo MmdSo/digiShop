@@ -13,5 +13,6 @@ namespace DigiShop.Core.ViewModels.ProductViewModel
         public string Description { get; set; }
         public decimal Price { get; set; }
         public bool IsFree { get; set; }
+        public string Volume { get; set; }
     }
 }

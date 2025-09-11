@@ -16,6 +16,7 @@ using DigiShop.Core.Services.Users.UsersServices;
 using DigiShop.Data.Repository;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
@@ -33,6 +34,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSession();
 builder.Services.AddMvc();
 builder.Services.AddRazorPages();
+builder.Services.AddHttpContextAccessor();
 
 #region JWT
 builder.Services.AddEndpointsApiExplorer();
@@ -64,6 +66,18 @@ builder.Services.AddDbContext<DigiShop.Data.Context.AppDbContext>(options =>
 options.UseSqlServer(builder.Configuration.GetConnectionString("DigiShopConectionString"))
 .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)
 , ServiceLifetime.Transient);
+
+#region UploadFileVolume
+builder.Services.Configure<FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = 500_000_000; // 200 MB
+});
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 500_000_000; // 200 MB
+});
+#endregion
 
 #region Authorization
 builder.Services.AddAuthentication(options =>
@@ -143,12 +157,12 @@ builder.Services.AddTransient<IInvoiceServices , InvoiceServices>();
 
 builder.Services.AddTransient<IDiscountCodeServices , DiscountCodeServices>();
 builder.Services.AddTransient<IDownloadTokenServices , DownloadTokenServices>();
-builder.Services.AddTransient<OrderItemServices , OrderItemServices>();
+builder.Services.AddTransient<IOrderItemServices , OrderItemServices>();
 builder.Services.AddTransient<IOrderServices , OrderServices>();
 builder.Services.AddTransient<IProductFileServices , ProductFileServices>();
 builder.Services.AddTransient<IProductServices , ProductServices>();
 builder.Services.AddTransient<IReviewServices , ReviewServices>();
-builder.Services.AddTransient<UsedDiscountCodeServices , UsedDiscountCodeServices>();
+builder.Services.AddTransient<IUsedDiscountCodeServices , UsedDiscountCodeServices>();
 
 builder.Services.AddTransient<IRefreshTokenServices , RefreshTokenServices>();
 

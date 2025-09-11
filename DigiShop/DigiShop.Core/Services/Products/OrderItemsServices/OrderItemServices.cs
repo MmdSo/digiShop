@@ -24,6 +24,10 @@ namespace DigiShop.Core.Services.Products.OrderItemsServices
         public async Task<long> AddItem(OrderItemViewModel item)
         {
             var order = _mapper.Map<OrderItemViewModel , OrderItems>(item);
+
+            order.TotalPrice = order.Price * order.Quantity;
+
+
             await AddEntity(order);
             await SaveChanges();
             return order.Id;

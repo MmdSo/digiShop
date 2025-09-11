@@ -93,3 +93,4 @@ F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Extensi
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\System.Diagnostics.DiagnosticSource.dll
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Bcl.AsyncInterfaces.dll
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\Microsoft.Bcl.TimeProvider.dll
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop\bin\Debug\net6.0\DigiShop.staticwebassets.runtime.json

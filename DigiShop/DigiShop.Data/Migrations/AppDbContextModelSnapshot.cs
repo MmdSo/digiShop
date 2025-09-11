@@ -112,7 +112,10 @@ namespace DigiShop.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<decimal>("TotalPrice")
+                    b.Property<bool>("IsPayed")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("TotalPrice")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<long>("UserId")
@@ -201,6 +204,10 @@ namespace DigiShop.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Volume")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.ToTable("Product");
@@ -220,6 +227,9 @@ namespace DigiShop.Data.Migrations
                     b.Property<DateTime>("DateModified")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("FileData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FileName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -233,6 +243,10 @@ namespace DigiShop.Data.Migrations
 
                     b.Property<long>("ProductId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("Volume")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -253,6 +267,9 @@ namespace DigiShop.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
 
@@ -265,6 +282,9 @@ namespace DigiShop.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<long?>("ParentId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("ProductId")
                         .HasColumnType("bigint");
 
@@ -275,6 +295,8 @@ namespace DigiShop.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
 
                     b.HasIndex("ProductId");
 
@@ -655,6 +677,11 @@ namespace DigiShop.Data.Migrations
 
             modelBuilder.Entity("DigiShop.Data.Products.Reviews", b =>
                 {
+                    b.HasOne("DigiShop.Data.Products.Reviews", "ParentReview")
+                        .WithMany("Replies")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("DigiShop.Data.Products.Product", "Product")
                         .WithMany("Reviews")
                         .HasForeignKey("ProductId")
@@ -666,6 +693,8 @@ namespace DigiShop.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("ParentReview");
 
                     b.Navigation("Product");
 
@@ -785,6 +814,11 @@ namespace DigiShop.Data.Migrations
                     b.Navigation("Files");
 
                     b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("DigiShop.Data.Products.Reviews", b =>
+                {
+                    b.Navigation("Replies");
                 });
 
             modelBuilder.Entity("DigiShop.Data.Sales.Cart", b =>

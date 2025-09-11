@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
+using DigiShop.Core.Services.Users.UsersServices;
 using DigiShop.Core.ViewModels.ProductViewModel;
 using DigiShop.Data.Context;
 using DigiShop.Data.Products;
 using DigiShop.Data.Repository;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,87 +17,119 @@ namespace DigiShop.Core.Services.Products.ReviewsServices
     {
         private readonly IMapper _mapper;
         private readonly AppDbContext _context;
-        public ReviewServices(AppDbContext context , IMapper mapper) : base(context)
+        private readonly IUserServices _userService;
+        public ReviewServices(AppDbContext context, IMapper mapper, IUserServices userService) : base(context)
         {
             _mapper = mapper;
             _context = context;
+            _userService = userService;
         }
 
-        public async Task<long> AddReviews(ReviewViewModel review)
+        public async Task<DisplayReviewViewModel> AddReviews(CreateReviewViewModel review, long userId)
         {
-            var re = _mapper.Map<ReviewViewModel , Reviews>(review);
-            await AddEntity(re);
-            await SaveChanges();
-            return re.Id;
-        }
-
-        public async Task ApprovedComment(long ReviewId, bool isApproved)
-        {
-            var review = GetReviewById(ReviewId);
-            var re = _mapper.Map<Reviews>(review);
-
-            if (re != null)
+            if (!review.ProductId.HasValue )
             {
-                re.IsApproved = isApproved;
-                EditEntity(re);
+                throw new ArgumentException("you should write a comment!");
             }
-            await SaveChanges();
-        }
-
-        public async Task DeleteReview(long Id)
-        {
-            ReviewViewModel review = GetReviewById(Id);
 
             var re = _mapper.Map<Reviews>(review);
 
-            re.IsDeleted = true;
-            EditEntity(re);
+            re.UserId = userId;
+            re.CreateAt = DateTime.UtcNow;
+            re.IsApproved = false;
+
+            _context.reviews.Add(re);
+            _context.SaveChanges();
+
+
+            var displayModel = _mapper.Map<DisplayReviewViewModel>(re);
+            var user = _userService.GetUserById(userId);
+
+            if (user != null)
+            {
+                displayModel.UserName = user.UserName;
+                displayModel.Avatar = user.Avatar;
+            }
+
+            return displayModel;
+        }
+
+        public async Task<bool> ApprovedComment(long ReviewId, bool isApproved)
+        {
+            var review = _context.reviews.FirstOrDefault(r => r.Id == ReviewId);
+
+            if (review == null)
+                return false;
+
+            review.IsApproved = isApproved;
+
+            
+            _context.reviews.Update(review);
+            await SaveChanges();
+
+            return true;
+        }
+
+        public async Task<bool> DeleteReview(long Id)
+        {
+            var review = await _context.reviews.FindAsync(Id);
+
+
+            if (review == null)
+            {
+                return false;
+            }
+
+
+            _context.reviews.Remove(review);
+
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task EditReview(DisplayReviewViewModel review)
+        {
+            var rev = _mapper.Map<DisplayReviewViewModel, Reviews>(review);
+            EditEntity(rev);
             await SaveChanges();
         }
 
-        public async Task EditReview(ReviewViewModel review)
+        public IEnumerable<DisplayReviewViewModel> GetAllReviews()
         {
-            var re = _mapper.Map<ReviewViewModel , Reviews>(review);
-
-            EditEntity(re);
-            await SaveChanges();
-        }
-
-        public IEnumerable<ReviewViewModel> GetAllReviews()
-        {
-            var review = _mapper.Map<IEnumerable<Reviews>, IEnumerable<ReviewViewModel>>(GetAll());
-            return review;
+            var reviews = _mapper.Map<IEnumerable<Reviews>, IEnumerable<DisplayReviewViewModel>>(GetAll());
+            return reviews;
         }
 
         public double GetAvarageRating(long productId)
         {
-            var approvedReviews = GetAll()
-            .Where(r => r.ProductId == productId && r.IsApproved)
-            .ToList();
+            var reviews = _context.reviews.Where(r => r.ProductId == productId);
 
-            if (!approvedReviews.Any())
+            if (!reviews.Any())
                 return 0;
 
-            return approvedReviews.Average(r => r.Rating);
+            return  reviews.Average(r => r.Rating);
         }
 
-        public ReviewViewModel GetReviewById(long Id)
+        public DisplayReviewViewModel GetReviewById(long Id)
         {
-            var review = _mapper.Map<Reviews , ReviewViewModel>(GetAll().FirstOrDefault(r => r.Id == Id));
-            return review;
+            var entity = GetEntityById(Id);
+            return _mapper.Map<Reviews, DisplayReviewViewModel>(entity);
         }
 
-        public IEnumerable<ReviewViewModel> GetReviewsByProductId(long productId)
-        { 
-            var review = _mapper.Map<IEnumerable<Reviews> , IEnumerable<ReviewViewModel>>(GetAll().Where(r => r.ProductId == productId));
-            return review;
-        }
-
-        public IEnumerable<ReviewViewModel> GetReviewsByUserId(long userId)
+        public IEnumerable<DisplayReviewViewModel> GetReviewsByProductId(long productId)
         {
-            var review = _mapper.Map<IEnumerable<Reviews>, IEnumerable<ReviewViewModel>>(GetAll().Where(r => r.UserId == userId));
+            var review = _context.reviews.Include(r => r.User).Include(r => r.Replies).ThenInclude(reply => reply.User)
+                .Where(r => r.ProductId == productId && r.ParentId == null).OrderByDescending(r => r.CreateAt).ToList();
+
+            return _mapper.Map<IEnumerable<DisplayReviewViewModel>>(review);
+        }
+
+        public IEnumerable<DisplayReviewViewModel> GetReviewsByUserId(long userId)
+        {
+            var review = _mapper.Map<IEnumerable<Reviews>, IEnumerable<DisplayReviewViewModel>>(GetAll().Where(r => r.UserId == userId));
             return review;
         }
-        
     }
 }

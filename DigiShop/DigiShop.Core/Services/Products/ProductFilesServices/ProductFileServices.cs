@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
+using DigiShop.Core.Tools;
 using DigiShop.Core.ViewModels.ProductViewModel;
 using DigiShop.Data.Context;
 using DigiShop.Data.Products;
 using DigiShop.Data.Repository;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,8 +23,19 @@ namespace DigiShop.Core.Services.Products.ProductFilesServices
             _context = context;
         }
 
-        public async Task<long> AddProductFiles(ProductFileViewModel file)
+        public async Task<long> AddProductFiles(ProductFileViewModel file, IFormFile Pfile)
         {
+            if (Pfile != null)
+            {
+                file.FileData = NameGenerator.GenerateUniqCode() + Path.GetExtension(file.FileName);
+                string filePath = Path.Combine(Directory.GetCurrentDirectory(), "ProductFiles", file.FileData);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    Pfile.CopyTo(stream);
+                }
+            }
+
             var pFile = _mapper.Map<ProductFileViewModel , ProductFile>(file);
             await AddEntity(pFile);
             await SaveChanges();

@@ -53,14 +53,21 @@ namespace DigiShop.Core.Mapper
             CreateMap<Product , ProductViewModel>();
             CreateMap<ProductViewModel , Product>();
 
-            CreateMap<Reviews , ReviewViewModel>();
-            CreateMap<ReviewViewModel , Reviews>();
+            CreateMap<CreateReviewViewModel , Reviews>();
+            CreateMap<DisplayReviewViewModel , Reviews>();
+            CreateMap<Reviews , DisplayReviewViewModel>();
 
             CreateMap<ProductFile , ProductFileViewModel>();
             CreateMap<ProductFileViewModel , ProductFile>();
 
             CreateMap<Order , OrderViewModel>();
             CreateMap<OrderViewModel , Order>();
+
+            CreateMap<OrderItems, OrderItemViewModel>();
+            CreateMap<OrderItemViewModel, OrderItems>();
+
+            CreateMap<AddOrderItemRequest, OrderItemViewModel>();
+            CreateMap<OrderItemViewModel, AddOrderItemRequest>();
 
             CreateMap<DownloadToken , DownloadTokenViewModel>();
             CreateMap<DownloadTokenViewModel , DownloadToken>();

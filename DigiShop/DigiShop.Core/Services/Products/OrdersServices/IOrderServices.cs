@@ -17,7 +17,9 @@ namespace DigiShop.Core.Services.Products.OrdersServices
         Task<long> AddOrder(OrderViewModel order);
         Task EditOrder(OrderViewModel order);
         Task DeleteOrder(long Id);
-        Task AddItemToOrder(OrderItemViewModel order , long OrderId);
+        Task AddItemToOrder(OrderItemViewModel order , long UserId);
         Task RemoveItemInOrder(long orderId, long itemId);
+        Order GetOpenOrder(long userId);
+        Task<Order> CreateOrder(long userId);
     }
 }

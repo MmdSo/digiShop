@@ -11,14 +11,14 @@ namespace DigiShop.Core.Services.Products.ReviewsServices
 {
     public interface IReviewServices : IGenericRepository<Reviews>
     {
-        IEnumerable<ReviewViewModel> GetAllReviews();
-        IEnumerable<ReviewViewModel> GetReviewsByProductId(long productId);
-        IEnumerable<ReviewViewModel> GetReviewsByUserId(long userId);
+        IEnumerable<DisplayReviewViewModel> GetAllReviews();
+        IEnumerable<DisplayReviewViewModel> GetReviewsByProductId(long productId);
+        IEnumerable<DisplayReviewViewModel> GetReviewsByUserId(long userId);
         double GetAvarageRating(long productId);
-        ReviewViewModel GetReviewById(long Id);
-        Task<long> AddReviews(ReviewViewModel review);
-        Task EditReview (ReviewViewModel review);
-        Task DeleteReview(long Id);
-        Task ApprovedComment(long ReviewId, bool isApproved);
+        DisplayReviewViewModel GetReviewById(long Id);
+        Task<DisplayReviewViewModel> AddReviews(CreateReviewViewModel review, long userId);
+        Task EditReview (DisplayReviewViewModel review);
+        Task<bool> DeleteReview(long Id);
+        Task<bool> ApprovedComment(long ReviewId, bool isApproved);
     }
 }

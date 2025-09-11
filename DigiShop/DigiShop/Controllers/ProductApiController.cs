@@ -7,11 +7,16 @@ using DigiShop.Core.Services.Products.ProductFilesServices;
 using DigiShop.Core.Services.Products.ProductsServices;
 using DigiShop.Core.Services.Products.ReviewsServices;
 using DigiShop.Core.Services.Products.UsedDiscountCodesSerVices;
+using DigiShop.Core.Services.Users.UsersServices;
+using DigiShop.Core.Tools;
 using DigiShop.Core.ViewModels.ProductViewModel;
 using DigiShop.Core.ViewModels.UsersViewModel;
 using DigiShop.Data.Context;
+using DigiShop.Data.Products;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace DigiShop.Controllers
 {
@@ -133,7 +138,7 @@ namespace DigiShop.Controllers
             if (code == null)
                 return NotFound();
             else
-                return Ok();
+                return Ok(code);
         }
 
         [HttpGet("GetDiscountCodeByCode")]
@@ -143,7 +148,7 @@ namespace DigiShop.Controllers
             if (discount == null)
                 return NotFound();
             else
-                return Ok();
+                return Ok(discount);
         }
 
         [HttpGet("CheckDiscountCode")]
@@ -168,15 +173,15 @@ namespace DigiShop.Controllers
             return Ok(new
             {
                 Success = true,
-                Message = "Discount code is invalid!"
+                Message = "Discount code is valid!"
             });
         }
 
 
         [HttpPost("AddDiscountCode")]
-        public async Task<long> AddDiscountCode([FromQuery] DiscountCodeViewModel code)
+        public async Task<long> AddDiscountCode([FromQuery] DiscountCodeViewModel discount)
         {
-            return await _discountCodeService.AddDiscountCode(code);
+            return await _discountCodeService.AddDiscountCode(discount);
         }
 
         [HttpPut("EditDiscountCode")]
@@ -229,7 +234,7 @@ namespace DigiShop.Controllers
         }
 
         [HttpGet("GetAllUsedCodesByUserId/{userId}")]
-        public ActionResult<IEnumerable<UsedDiscountCodeViewModel>> GetAllUsedCodesByUserId([FromQuery]long userId)
+        public ActionResult<IEnumerable<UsedDiscountCodeViewModel>> GetAllUsedCodesByUserId(long userId)
         {
             
             var usedCodes = _usedCodeServices.GetAllByUserId(userId);
@@ -241,7 +246,7 @@ namespace DigiShop.Controllers
         }
 
         [HttpGet("GetAllUsedCodesByCodeId/{codeId}")]
-        public ActionResult<IEnumerable<UsedDiscountCodeViewModel>> GetAllUsedCodesByCodeId([FromQuery] long codeId)
+        public ActionResult<IEnumerable<UsedDiscountCodeViewModel>> GetAllUsedCodesByCodeId( long codeId)
         {
 
             var usedCodes = _usedCodeServices.GetAllByCodeId(codeId);
@@ -319,9 +324,9 @@ namespace DigiShop.Controllers
 
 
         [HttpPost("AddDownloadToken")]
-        public async Task<long> AddDownloadToken([FromQuery] DownloadTokenViewModel token)
+        public async Task<long> AddDownloadToken([FromQuery] DownloadTokenViewModel downloadToken)
         {
-            return await _downloadTokenService.AddTokens(token);
+            return await _downloadTokenService.AddTokens(downloadToken);
         }
 
 
@@ -501,12 +506,14 @@ namespace DigiShop.Controllers
         private readonly IMapper _mapper;
         private readonly IOrderServices _orderService;
         private readonly AppDbContext _context;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public OrderApiController(IMapper mapper , IOrderServices orderService , AppDbContext context)
+        public OrderApiController(IMapper mapper , IOrderServices orderService , AppDbContext context, IHttpContextAccessor httpContextAccessor)
         {
             _mapper = mapper;
             _orderService = orderService;
             _context = context;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public List<OrderViewModel> orderViewModel { get; set; }
@@ -573,13 +580,25 @@ namespace DigiShop.Controllers
             return Ok();
         }
 
+        [Authorize]
         [HttpPost("AddItemtoOrder")]
-        public async Task<IActionResult> AddItemtoOrder(long orderId , [FromQuery] OrderItemViewModel orderItem)
+        public async Task<IActionResult> AddItemtoOrder([FromForm] AddOrderItemRequest orderItem)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
+            if(orderItem == null)
+            {
+                return BadRequest("fill the form corectly!");
+            }
 
-            await _orderService.AddItemToOrder(orderItem , orderId);
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier).Value;
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized("User not valid!");
+
+
+            await _orderService.AddItemToOrder(new OrderItemViewModel
+            {
+                ProductId = orderItem.ProductId,
+                Quantity = orderItem.Quantity
+            },long.Parse(userId));
 
             return Ok();
         }
@@ -628,7 +647,7 @@ namespace DigiShop.Controllers
             if (file == null)
                 return NotFound(file);
             else
-                return Ok();
+                return Ok(file);
         }
 
 
@@ -644,9 +663,19 @@ namespace DigiShop.Controllers
 
 
         [HttpPost("AddProductFile")]
-        public async Task<long> AddProductFile([FromQuery]ProductFileViewModel file)
+        [RequestSizeLimit(500_000_000)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 500_000_000)]
+        public async Task<long> AddProductFile([FromQuery] ProductFileViewModel product, IFormFile file)
         {
-            return await _productsService.AddProductFiles(file);
+            string fileName = NameGenerator.GenerateUniqCode() + Path.GetExtension(file.FileName);
+            string filePath = Path.Combine(Directory.GetCurrentDirectory(), "ProductFiles", fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            return await _productsService.AddProductFiles(product, file);
         }
 
 
@@ -659,6 +688,7 @@ namespace DigiShop.Controllers
             existFile.ProductId =  file.ProductId;
             existFile.Format = file.Format;
             existFile.FileName = file.FileName;
+            existFile.Volume = file.Volume;
 
             await _productsService.EditProductFile(existFile);
             return Ok();
@@ -690,43 +720,43 @@ namespace DigiShop.Controllers
     {
         private readonly IReviewServices _reviewService;
         private readonly IMapper _mapper;
+        private readonly IUserServices _userService;
 
-        public ReviewApiController(IMapper mapper ,IReviewServices reviewService)
+        public ReviewApiController(IMapper mapper ,IReviewServices reviewService , IUserServices userService)
         {
             _reviewService = reviewService;
             _mapper = mapper;
+            _userService = userService;
         }
 
-        public List<ReviewViewModel> reviewViewModel { get; set; }
 
-
-        [HttpGet]
-        public List<ReviewViewModel> GetAllReviews()
+        [HttpGet("GetAllReviews")]
+        public async Task<ActionResult<IEnumerable<DisplayReviewViewModel>>> GetAllReviews()
         {
-            reviewViewModel = _reviewService.GetAllReviews().ToList();
-            return reviewViewModel;
+            var reviews = _reviewService.GetAllReviews();
+            return Ok(reviews);
         }
 
 
         [HttpGet("GetReviewByProductId")]
-        public async Task<IActionResult> GetReviewByProductId([FromQuery]long productId)
+        public async Task<ActionResult<IEnumerable<DisplayReviewViewModel>>> GetReviewByProductId([FromQuery]long productId)
         {
             var review = _reviewService.GetReviewsByProductId(productId);
             if (review == null)
                 return NotFound();
             else
-                return Ok();
+                return Ok(review);
         }
 
 
         [HttpGet("GetReviewByUserId")]
-        public async Task<IActionResult> GetReviewByUserId([FromQuery]long userId)
+        public async Task<ActionResult<IEnumerable<DisplayReviewViewModel>>> GetReviewByUserId([FromQuery]long userId)
         {
             var review = _reviewService.GetReviewsByUserId(userId);
             if (review == null)
                 return NotFound();
             else
-                return Ok();
+                return Ok(review);
         }
 
 
@@ -739,52 +769,61 @@ namespace DigiShop.Controllers
         }
 
         [HttpGet("{id}")]
-        public ActionResult<ReviewViewModel> GetReviewById(long id)
+        public ActionResult<DisplayReviewViewModel> GetReviewById(long id)
         {
             var review = _reviewService.GetReviewById(id);
             if (review == null)
                 return NotFound();
             else
-                return Ok();
+                return Ok(review);
         }
 
 
         [HttpPost("AddReview")]
-        public async Task<long> AddReview([FromQuery]ReviewViewModel review)
+        [Authorize]
+        public async Task<IActionResult> AddReview([FromForm] CreateReviewViewModel viewModel)
         {
-            return await _reviewService.AddReviews(review);
-        }
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            if (viewModel.Rating < 0 || viewModel.Rating > 5)
+                return BadRequest("Rating must be between 0 and 5.");
+
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!long.TryParse(userIdString, out long userIdAsLong))
+            {
+                return Unauthorized("User not found!");
+            }
 
 
-        [HttpPut("EditReview")]
-        public async Task<IActionResult> EditReview([FromQuery] ReviewViewModel review , long id)
-        {
-            var existReview = _reviewService.GetEntityById(id);
-            if (existReview == null) return NotFound();
-
-            existReview.Comment = review.Comment;
-            existReview.IsApproved = review.IsApproved;
-
-            var rev = _mapper.Map<ReviewViewModel>(existReview);
-            await _reviewService.EditReview(rev);
-
-            return Ok(rev);
+            var createdReview = await _reviewService.AddReviews(viewModel, userIdAsLong);
+            return Ok(createdReview);
         }
 
 
         [HttpDelete("DeleteReview")]
         public async Task<IActionResult> DeleteReview([FromQuery]long id)
         {
-            var review = _reviewService.GetReviewById(id);
-
-            if (review == null)
+            var success = await _reviewService.DeleteReview(id);
+            if (!success)
             {
-                return NotFound(new { message = "Not found !" });
+                return NotFound("Dont find any reviews!");
             }
+            return NoContent();
+        }
 
-            await _reviewService.DeleteReview(id);
+        [HttpPost("ApproveReview")]
+        public async Task<IActionResult> ApproveReview(long reviewId, bool isApprove)
+        {
+            var success = await _reviewService.ApprovedComment(reviewId, isApprove);
 
-            return Ok();
+            if (!success)
+                return NotFound("Review not found or failed to update.");
+
+            return NoContent();
         }
     }
     #endregion

@@ -12,6 +12,8 @@ namespace DigiShop.Data.Products
         public long ProductId { get; set; }
         public string FileName { get; set; }
         public string Format { get; set; }
+        public string Volume { get; set; }
+        public string? FileData  { get; set; }
 
         #region relations
         public Product Product { get; set; }
