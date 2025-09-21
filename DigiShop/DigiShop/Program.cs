@@ -7,8 +7,6 @@ using DigiShop.Core.Services.Products.ProductsServices;
 using DigiShop.Core.Services.Products.ReviewsServices;
 using DigiShop.Core.Services.Products.UsedDiscountCodesSerVices;
 using DigiShop.Core.Services.RefreshTokens;
-using DigiShop.Core.Services.Sale.CartItemsServices;
-using DigiShop.Core.Services.Sale.CartsServices;
 using DigiShop.Core.Services.Sale.InvoicesServices;
 using DigiShop.Core.Services.Users.PermissionsServices;
 using DigiShop.Core.Services.Users.RolesServices;
@@ -151,8 +149,6 @@ builder.Services.AddTransient<IUserServices, UserServices>();
 builder.Services.AddTransient<IRoleServices , RoleServices>();
 builder.Services.AddTransient<IPermissionServices , PermissionServices>();
 
-builder.Services.AddTransient<ICartItemServices , CartItemServices>();
-builder.Services.AddTransient<ICartServices , CartServices>();
 builder.Services.AddTransient<IInvoiceServices , InvoiceServices>();
 
 builder.Services.AddTransient<IDiscountCodeServices , DiscountCodeServices>();

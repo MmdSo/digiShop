@@ -195,26 +195,26 @@ namespace DigiShop.Data.Migrations
                         principalColumn: "Id");
                 });
 
-            migrationBuilder.CreateTable(
-                name: "Cart",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<long>(type: "bigint", nullable: false),
-                    DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    DateModified = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Cart", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Cart_User_UserId",
-                        column: x => x.UserId,
-                        principalTable: "User",
-                        principalColumn: "Id");
-                });
+            //migrationBuilder.CreateTable(
+            //    name: "Cart",
+            //    columns: table => new
+            //    {
+            //        Id = table.Column<long>(type: "bigint", nullable: false)
+            //            .Annotation("SqlServer:Identity", "1, 1"),
+            //        UserId = table.Column<long>(type: "bigint", nullable: false),
+            //        DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false),
+            //        DateModified = table.Column<DateTime>(type: "datetime2", nullable: false),
+            //        IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+            //    },
+            //    constraints: table =>
+            //    {
+            //        table.PrimaryKey("PK_Cart", x => x.Id);
+            //        table.ForeignKey(
+            //            name: "FK_Cart_User_UserId",
+            //            column: x => x.UserId,
+            //            principalTable: "User",
+            //            principalColumn: "Id");
+            //    });
 
             migrationBuilder.CreateTable(
                 name: "Order",
@@ -294,33 +294,33 @@ namespace DigiShop.Data.Migrations
                         principalColumn: "Id");
                 });
 
-            migrationBuilder.CreateTable(
-                name: "CartItems",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CartId = table.Column<long>(type: "bigint", nullable: false),
-                    ProductId = table.Column<long>(type: "bigint", nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false),
-                    DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    DateModified = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_CartItems", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_CartItems_Cart_CartId",
-                        column: x => x.CartId,
-                        principalTable: "Cart",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_CartItems_Product_ProductId",
-                        column: x => x.ProductId,
-                        principalTable: "Product",
-                        principalColumn: "Id");
-                });
+            //migrationBuilder.CreateTable(
+            //    name: "CartItems",
+            //    columns: table => new
+            //    {
+            //        Id = table.Column<long>(type: "bigint", nullable: false)
+            //            .Annotation("SqlServer:Identity", "1, 1"),
+            //        CartId = table.Column<long>(type: "bigint", nullable: false),
+            //        ProductId = table.Column<long>(type: "bigint", nullable: false),
+            //        Quantity = table.Column<int>(type: "int", nullable: false),
+            //        DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false),
+            //        DateModified = table.Column<DateTime>(type: "datetime2", nullable: false),
+            //        IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+            //    },
+            //    constraints: table =>
+            //    {
+            //        table.PrimaryKey("PK_CartItems", x => x.Id);
+            //        table.ForeignKey(
+            //            name: "FK_CartItems_Cart_CartId",
+            //            column: x => x.CartId,
+            //            principalTable: "Cart",
+            //            principalColumn: "Id");
+            //        table.ForeignKey(
+            //            name: "FK_CartItems_Product_ProductId",
+            //            column: x => x.ProductId,
+            //            principalTable: "Product",
+            //            principalColumn: "Id");
+            //    });
 
             migrationBuilder.CreateTable(
                 name: "Invoice",
@@ -372,20 +372,20 @@ namespace DigiShop.Data.Migrations
                         principalColumn: "Id");
                 });
 
-            migrationBuilder.CreateIndex(
-                name: "IX_Cart_UserId",
-                table: "Cart",
-                column: "UserId");
+            //migrationBuilder.CreateIndex(
+            //    name: "IX_Cart_UserId",
+            //    table: "Cart",
+            //    column: "UserId");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_CartItems_CartId",
-                table: "CartItems",
-                column: "CartId");
+            //migrationBuilder.CreateIndex(
+            //    name: "IX_CartItems_CartId",
+            //    table: "CartItems",
+            //    column: "CartId");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_CartItems_ProductId",
-                table: "CartItems",
-                column: "ProductId");
+            //migrationBuilder.CreateIndex(
+            //    name: "IX_CartItems_ProductId",
+            //    table: "CartItems",
+            //    column: "ProductId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Invoice_OrderId",
@@ -450,8 +450,8 @@ namespace DigiShop.Data.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "CartItems");
+            //migrationBuilder.DropTable(
+            //    name: "CartItems");
 
             migrationBuilder.DropTable(
                 name: "DownloadToken");
@@ -477,8 +477,8 @@ namespace DigiShop.Data.Migrations
             migrationBuilder.DropTable(
                 name: "userRoles");
 
-            migrationBuilder.DropTable(
-                name: "Cart");
+            //migrationBuilder.DropTable(
+            //    name: "Cart");
 
             migrationBuilder.DropTable(
                 name: "Order");

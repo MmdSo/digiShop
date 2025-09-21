@@ -57,7 +57,7 @@ namespace DigiShop.Core.Services.Products.DiscountCodesServices
 
         public async Task<DiscountCodeViewModel> GetDiscountcodeByCode(string? code)
         {
-            var cd = _mapper.Map<DiscountCode, DiscountCodeViewModel>(GetAll().SingleOrDefault(c => c.Code == code));
+            var cd = _mapper.Map<DiscountCode, DiscountCodeViewModel>(GetAll().FirstOrDefault(c => c.Code == code));
             return cd;
         }
 

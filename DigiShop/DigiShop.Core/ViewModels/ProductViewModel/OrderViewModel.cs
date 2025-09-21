@@ -10,7 +10,7 @@ namespace DigiShop.Core.ViewModels.ProductViewModel
     public class OrderViewModel : BaseViewModel
     {
         public long UserId { get; set; }
-        public decimal? TotalPrice { get; set; }
-        public bool IsPayed { get; set; }
+        public decimal TotalPrice { get; set; }
+        public bool IsPaid { get; set; }
     }
 }

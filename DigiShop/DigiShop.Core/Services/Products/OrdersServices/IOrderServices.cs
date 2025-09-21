@@ -21,5 +21,6 @@ namespace DigiShop.Core.Services.Products.OrdersServices
         Task RemoveItemInOrder(long orderId, long itemId);
         Order GetOpenOrder(long userId);
         Task<Order> CreateOrder(long userId);
+        Task<bool> MarkOrderAsPaid (long OrderId , string? DiscountCode);
     }
 }

@@ -20,10 +20,8 @@ namespace DigiShop.Data.Context
         public DbSet<Permissions> Permissions { get; set; }
         public DbSet<UserRoles> userRoles { get; set; }
         public DbSet<RolePermissions> RolePermissions { get; set; }
+ 
 
-
-        public DbSet<Cart> Cart { get; set; }
-        public DbSet<CartItems> CartItems { get; set; }
         public DbSet<Invoice> Invoice { get; set; }
 
 
@@ -51,8 +49,6 @@ namespace DigiShop.Data.Context
             builder.Entity<UserRoles>().HasQueryFilter(e => !e.IsDeleted);   
             builder.Entity<RolePermissions>().HasQueryFilter(e => !e.IsDeleted);
 
-            builder.Entity<Cart>().HasQueryFilter(e => !e.IsDeleted);
-            builder.Entity<CartItems>().HasQueryFilter(e => !e.IsDeleted);
             builder.Entity<Invoice>().HasQueryFilter(e => !e.IsDeleted);
 
             builder.Entity<DiscountCode>().HasQueryFilter(e => !e.IsDeleted);

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DigiShop.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250911000344_ReviewRatingRange")]
-    partial class ReviewRatingRange
+    [Migration("20250919224352_RemoveQuantity")]
+    partial class RemoveQuantity
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -114,10 +114,10 @@ namespace DigiShop.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsPayed")
+                    b.Property<bool>("IsPaid")
                         .HasColumnType("bit");
 
-                    b.Property<decimal?>("TotalPrice")
+                    b.Property<decimal>("TotalPrice")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<long>("UserId")
@@ -160,9 +160,6 @@ namespace DigiShop.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
-
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("decimal(18,2)");
 
@@ -201,6 +198,9 @@ namespace DigiShop.Data.Migrations
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ProductImage")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -371,71 +371,6 @@ namespace DigiShop.Data.Migrations
                     b.ToTable("RefreshToken");
                 });
 
-            modelBuilder.Entity("DigiShop.Data.Sales.Cart", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"), 1L, 1);
-
-                    b.Property<DateTime>("DateCreated")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("DateModified")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<long>("UserId")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Cart");
-                });
-
-            modelBuilder.Entity("DigiShop.Data.Sales.CartItems", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"), 1L, 1);
-
-                    b.Property<long>("CartId")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTime>("DateCreated")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("DateModified")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<long>("ProductId")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("TotalPrice")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CartId");
-
-                    b.HasIndex("ProductId");
-
-                    b.ToTable("CartItems");
-                });
-
             modelBuilder.Entity("DigiShop.Data.Sales.Invoice", b =>
                 {
                     b.Property<long>("Id")
@@ -450,6 +385,9 @@ namespace DigiShop.Data.Migrations
                     b.Property<DateTime>("DateModified")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("Discount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("InvoiceNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -460,8 +398,14 @@ namespace DigiShop.Data.Migrations
                     b.Property<long>("OrderId")
                         .HasColumnType("bigint");
 
+                    b.Property<decimal>("SubTotal")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
@@ -722,36 +666,6 @@ namespace DigiShop.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("DigiShop.Data.Sales.Cart", b =>
-                {
-                    b.HasOne("DigiShop.Data.Users.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("DigiShop.Data.Sales.CartItems", b =>
-                {
-                    b.HasOne("DigiShop.Data.Sales.Cart", "Cart")
-                        .WithMany("Item")
-                        .HasForeignKey("CartId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("DigiShop.Data.Products.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Cart");
-
-                    b.Navigation("Product");
-                });
-
             modelBuilder.Entity("DigiShop.Data.Sales.Invoice", b =>
                 {
                     b.HasOne("DigiShop.Data.Products.Order", "Order")
@@ -821,11 +735,6 @@ namespace DigiShop.Data.Migrations
             modelBuilder.Entity("DigiShop.Data.Products.Reviews", b =>
                 {
                     b.Navigation("Replies");
-                });
-
-            modelBuilder.Entity("DigiShop.Data.Sales.Cart", b =>
-                {
-                    b.Navigation("Item");
                 });
 
             modelBuilder.Entity("DigiShop.Data.Users.Role", b =>

@@ -11,8 +11,8 @@ namespace DigiShop.Data.Products
     public class Order : BaseEntities
     {
         public long UserId { get; set; }
-        public decimal? TotalPrice { get; set; }
-        public bool IsPayed { get; set; }
+        public decimal TotalPrice { get; set; }
+        public bool IsPaid { get; set; }
 
         #region relations
         public User User { get; set; }

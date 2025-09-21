@@ -3,11 +3,6 @@ using DigiShop.Core.ViewModels.SaleViewModel;
 using DigiShop.Data.Context;
 using DigiShop.Data.Repository;
 using DigiShop.Data.Sales;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DigiShop.Core.Services.Sale.InvoicesServices
 {
@@ -17,6 +12,8 @@ namespace DigiShop.Core.Services.Sale.InvoicesServices
         private readonly AppDbContext _context;
         public InvoiceServices(AppDbContext context , IMapper mapper) : base(context)
         {
+            _mapper = mapper;
+            _context = context;
         }
 
         public async Task<long> AddInvoice(InvoiceViewModel invoice)
@@ -62,6 +59,12 @@ namespace DigiShop.Core.Services.Sale.InvoicesServices
         public async Task<InvoiceViewModel> GetInvoiceByOrderId(long orderId)
         {
             var invoice = _mapper.Map<Invoice, InvoiceViewModel>(GetAll().FirstOrDefault(i => i.OrderId == orderId));
+            return invoice;
+        }
+
+        public IEnumerable<InvoiceViewModel> GetAllInvoicesByUserId(long userId)
+        {
+            var invoice = _mapper.Map<IEnumerable<Invoice> , IEnumerable<InvoiceViewModel>>(GetAll().Where(i => i.UserId == userId));
             return invoice;
         }
     }

@@ -77,12 +77,6 @@ namespace DigiShop.Core.Mapper
             #endregion
 
             #region sale
-            CreateMap<Cart , CartViewModel>();
-            CreateMap<CartItemViewModel , Cart>();
-
-            CreateMap<CartItems , CartItemViewModel>();
-            CreateMap<CartItemViewModel , CartItems>();
-
             CreateMap<Invoice , InvoiceViewModel>();
             CreateMap<InvoiceViewModel , Invoice>();
             #endregion

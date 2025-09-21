@@ -12,9 +12,7 @@ using DigiShop.Core.Tools;
 using DigiShop.Core.ViewModels.ProductViewModel;
 using DigiShop.Core.ViewModels.UsersViewModel;
 using DigiShop.Data.Context;
-using DigiShop.Data.Products;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -481,7 +479,6 @@ namespace DigiShop.Controllers
 
             existItem.OrderId = item.OrderId;
             existItem.Price = item.Price;
-            existItem.Quantity = item.Quantity;
             existItem.TotalPrice = item.TotalPrice;
             existItem.ProductId = item.ProductId;
 
@@ -502,6 +499,30 @@ namespace DigiShop.Controllers
             await _orderItemService.DeleteItem(id);
 
             return Ok();
+        }
+
+        [HttpPut("EditItemQuantity")]
+        public async Task<IActionResult> EditItemQuantity([FromQuery] long itemId, [FromBody] int quantity)
+        {
+            if (quantity <= 0)
+                return BadRequest("quantity should bigger than 0");
+
+            await _orderItemService.EditQuantity(itemId, quantity);
+
+            return Ok();
+        }
+
+
+        [HttpGet("GetCartTotal")]
+        public async Task<IActionResult> GetCartTotal([FromQuery] long cartId)
+        {
+            var total = await Task.FromResult(_orderItemService.GetCartTotal(cartId));
+
+            return Ok(new
+            {
+                CartId = cartId,
+                TotalPrice = total
+            });
         }
     }
     #endregion
@@ -598,6 +619,7 @@ namespace DigiShop.Controllers
             }
 
             var userId = User.FindFirst(ClaimTypes.NameIdentifier).Value;
+
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized("User not valid!");
 
@@ -605,7 +627,6 @@ namespace DigiShop.Controllers
             await _orderService.AddItemToOrder(new OrderItemViewModel
             {
                 ProductId = orderItem.ProductId,
-                Quantity = orderItem.Quantity
             },long.Parse(userId));
 
             return Ok();
@@ -622,6 +643,17 @@ namespace DigiShop.Controllers
             await _orderService.RemoveItemInOrder(orderId , ItemId);
 
             return Ok();
+        }
+
+        [HttpPost("MarkAsPaid")]
+        public async Task<IActionResult> MarkAsPaid(long orderId, string? discountCode)
+        {
+            var result = await _orderService.MarkOrderAsPaid(orderId, discountCode);
+
+            if (!result)
+                return BadRequest(new { message = "Order not found or already paid" });
+
+            return Ok(new { message = "Order marked as paid and invoice generated successfully" });
         }
     }
     #endregion

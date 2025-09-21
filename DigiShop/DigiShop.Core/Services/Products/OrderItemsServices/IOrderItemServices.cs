@@ -17,5 +17,7 @@ namespace DigiShop.Core.Services.Products.OrderItemsServices
         Task<long> AddItem(OrderItemViewModel item);
         Task EditItem(OrderItemViewModel item);
         Task DeleteItem(long Id);
+        Task<decimal> GetCartTotal(long orderId);
+        Task EditQuantity(long ItemId, int quantity);
     }
 }

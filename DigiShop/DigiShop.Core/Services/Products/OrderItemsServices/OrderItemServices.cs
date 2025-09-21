@@ -25,8 +25,7 @@ namespace DigiShop.Core.Services.Products.OrderItemsServices
         {
             var order = _mapper.Map<OrderItemViewModel , OrderItems>(item);
 
-            order.TotalPrice = order.Price * order.Quantity;
-
+            order.TotalPrice = order.Price;
 
             await AddEntity(order);
             await SaveChanges();
@@ -68,6 +67,26 @@ namespace DigiShop.Core.Services.Products.OrderItemsServices
         {
             var item = _mapper.Map<OrderItems , OrderItemViewModel>(GetEntityById(Id));
             return item;
+        }
+
+        public async Task<decimal> GetCartTotal(long orderId)
+        {
+            var items = GetAll().Where(i => i.OrderId == orderId).ToList();
+
+            return items.Sum(i => i.TotalPrice );
+        }
+
+        public async Task EditQuantity(long ItemId, int quantity)
+        {
+            var item = GetOrderItemById(ItemId);
+            if (item != null)
+            {
+               
+                var it = _mapper.Map<OrderItems>(item);
+
+                EditEntity(it);
+                await SaveChanges();
+            }
         }
     }
 }

@@ -12,6 +12,7 @@ namespace DigiShop.Core.Services.Sale.InvoicesServices
     public interface IInvoiceServices : IGenericRepository<Invoice>
     {
         IEnumerable<InvoiceViewModel> GetAllInvoices();
+        IEnumerable<InvoiceViewModel> GetAllInvoicesByUserId(long userId);
         InvoiceViewModel GetInvoiceById(long Id);
         Task<InvoiceViewModel> GetInvoiceByOrderId(long orderId);
         Task<long> AddInvoice(InvoiceViewModel invoice);

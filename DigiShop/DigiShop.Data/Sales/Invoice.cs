@@ -12,8 +12,11 @@ namespace DigiShop.Data.Sales
     public class Invoice : BaseEntities
     {
         public long OrderId { get; set; }
+        public long UserId { get; set; }
         public decimal TotalAmount { get; set; }
+        public decimal SubTotal { get; set; }
         public string InvoiceNumber { get; set; }
+        public decimal? Discount { get; set; }
 
         #region relations
         [ForeignKey("OrderId")]

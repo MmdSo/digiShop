@@ -1,6 +1,9 @@
 ﻿using AutoMapper;
+using DigiShop.Core.Services.Products.DiscountCodesServices;
 using DigiShop.Core.Services.Products.OrderItemsServices;
+using DigiShop.Core.Services.Sale.InvoicesServices;
 using DigiShop.Core.ViewModels.ProductViewModel;
+using DigiShop.Core.ViewModels.SaleViewModel;
 using DigiShop.Data.Context;
 using DigiShop.Data.Products;
 using DigiShop.Data.Repository;
@@ -18,11 +21,16 @@ namespace DigiShop.Core.Services.Products.OrdersServices
         private readonly IMapper _mapper;
         private readonly AppDbContext _context;
         private readonly IOrderItemServices _orderServices;
-        public OrderServices(AppDbContext context , IMapper mapper , IOrderItemServices orderServices) : base(context)
+        private readonly IInvoiceServices _invoiceService;
+        private readonly IDiscountCodeServices _discountService;
+        public OrderServices(AppDbContext context , IMapper mapper , IOrderItemServices orderServices , IInvoiceServices invoiceService
+            , IDiscountCodeServices discountService) : base(context)
         {
             _context = context;
             _mapper = mapper;
             _orderServices = orderServices;
+            _invoiceService = invoiceService;
+            _discountService = discountService;
         }
 
         public async Task AddItemToOrder(OrderItemViewModel item, long UserId)
@@ -37,14 +45,21 @@ namespace DigiShop.Core.Services.Products.OrdersServices
             if (product == null)
                 throw new Exception("product not found");
 
+            var existingItem = _context.OrderItems.FirstOrDefault(i => i.OrderId == order.Id && i.ProductId == item.ProductId);
 
-            item.OrderId = order.Id;
-            item.Price = product.Price;
-            item.ProductName = product.Title;
-            item.TotalPrice = item.Price * item.Quantity;
+            if (existingItem == null)
+            {
+                var newItem = new OrderItems
+                {
+                    OrderId = order.Id,
+                    ProductId = product.Id,
+                    ProductName = product.Title,
+                    Price = product.Price,
+                    TotalPrice = product.Price
+                };
 
-
-            await _orderServices.AddItem(item);
+                 _context.OrderItems.Add(newItem);
+            }
 
             order.TotalPrice = _context.OrderItems.Where(i => i.OrderId == order.Id).Sum(i => i.TotalPrice);
 
@@ -111,7 +126,7 @@ namespace DigiShop.Core.Services.Products.OrdersServices
 
         public Order GetOpenOrder(long userId)
         {
-            return _context.Order.Include(o => o.Items).FirstOrDefault(o => o.UserId == userId && !o.IsPayed && !o.IsDeleted);
+            return _context.Order.Include(o => o.Items).FirstOrDefault(o => o.UserId == userId && !o.IsPaid && !o.IsDeleted);
         }
 
 
@@ -121,7 +136,7 @@ namespace DigiShop.Core.Services.Products.OrdersServices
             {
                 UserId = userId,
                 TotalPrice = 0,
-                IsPayed = false,
+                IsPaid = false,
                 IsDeleted = false
             };
             await AddEntity(order);
@@ -130,5 +145,46 @@ namespace DigiShop.Core.Services.Products.OrdersServices
         }
 
 
+        public async Task<bool> MarkOrderAsPaid(long OrderId  , string? DiscountCode)
+        {
+            var order = _context.Order.Include(o => o.Items).FirstOrDefault(o => o.Id == OrderId);
+
+            if (order == null || order.IsPaid) return false;
+
+            //when bank is ready we should call bak service here than if statment should be true
+            order.IsPaid = true;
+
+
+            EditEntity(order);
+            await SaveChanges();
+
+            decimal DiscountPercent = 0;
+
+            if (!string.IsNullOrEmpty(DiscountCode))
+            {
+                var code = await _discountService.GetDiscountcodeByCode(DiscountCode);
+                if(code != null)
+                {
+                    DiscountPercent = code.Percent;
+                }
+            }
+            
+
+                var invoice = new InvoiceViewModel
+                {
+                    OrderId = OrderId,
+                    UserId = order.UserId,
+                    SubTotal = order.TotalPrice ,
+                    Discount = DiscountPercent,
+                    TotalAmount =order.TotalPrice - (order.TotalPrice *(DiscountPercent / 100)),
+                    InvoiceNumber = Convert.ToString(order.Id)
+                };
+
+                await _invoiceService.AddInvoice(invoice);
+
+            return true;
+        }
+
+        
     }
 }
