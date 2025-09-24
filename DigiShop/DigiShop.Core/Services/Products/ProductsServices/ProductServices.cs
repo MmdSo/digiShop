@@ -55,8 +55,21 @@ namespace DigiShop.Core.Services.Products.ProductsServices
             await SaveChanges();
         }
 
-        public async Task EditProduct(ProductViewModel product)
+        public async Task EditProduct(ProductViewModel product , IFormFile productImage)
         {
+            if (productImage != null)
+            {
+                product.ProductImage = NameGenerator.GenerateUniqCode() + Path.GetExtension(productImage.FileName);
+                string imagePath = Path.Combine(Directory.GetCurrentDirectory(), "Images/ProductImage", product.ProductImage);
+
+                using (var stream = new FileStream(imagePath, FileMode.Create))
+                {
+                    productImage.CopyTo(stream);
+                }
+                Tools.ImageConverter ImgResizer = new Tools.ImageConverter();
+                string thumbPath = Path.Combine(Directory.GetCurrentDirectory(), "Images/ProductImage", productImage.FileName);
+            }
+
             var pro = _mapper.Map<ProductViewModel , Product>(product);
             EditEntity(pro);
             await SaveChanges();

@@ -1,6 +1,7 @@
 ﻿using DigiShop.Data.Products;
 using DigiShop.Data.RefreshTokens;
 using DigiShop.Data.Sales;
+using DigiShop.Data.Setting;
 using DigiShop.Data.Users;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -36,6 +37,11 @@ namespace DigiShop.Data.Context
 
         public DbSet<RefreshToken> RefreshToken { get; set; }
 
+
+        public DbSet<AboutUs> AboutUs { get; set; }
+        public DbSet<Logo> Logo { get; set; }
+
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             foreach (var Relation in builder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
@@ -60,6 +66,8 @@ namespace DigiShop.Data.Context
             builder.Entity<Reviews>().HasQueryFilter(e => !e.IsDeleted);
             builder.Entity<UsedDiscountCode>().HasQueryFilter(e => !e.IsDeleted);
 
+            builder.Entity<Logo>().HasQueryFilter(e => !e.IsDeleted);
+            builder.Entity<AboutUs>().HasQueryFilter(e => !e.IsDeleted);
         }
 
     }

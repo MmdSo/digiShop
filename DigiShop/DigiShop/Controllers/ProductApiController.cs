@@ -54,20 +54,22 @@ namespace DigiShop.Controllers
         [HttpPost("AddProduct")]
         public async Task<long> AddProduct([FromQuery] ProductViewModel product , IFormFile productImage)
         {
-            string fileName = NameGenerator.GenerateUniqCode() + Path.GetExtension(productImage.FileName);
-            string imagePath = Path.Combine(Directory.GetCurrentDirectory(), "Images/ProductImage", fileName);
-
-            using (var stream = new FileStream(imagePath, FileMode.Create))
+            if (productImage == null)
             {
-                await productImage.CopyToAsync(stream);
-            }
+                string fileName = NameGenerator.GenerateUniqCode() + Path.GetExtension(productImage.FileName);
+                string imagePath = Path.Combine(Directory.GetCurrentDirectory(), "Images/ProductImage", fileName);
 
+                using (var stream = new FileStream(imagePath, FileMode.Create))
+                {
+                    await productImage.CopyToAsync(stream);
+                }
+            }
             return await _productservice.AddProduct(product , productImage);
         }
 
 
         [HttpPut("EditProduct")]
-        public async Task<IActionResult> EditProduct([FromQuery] ProductViewModel product , long id)
+        public async Task<IActionResult> EditProduct([FromQuery] ProductViewModel product , long id , IFormFile productImage)
         {
             var exisProduct = _productservice.GetProductById(id);
             if(exisProduct == null)
@@ -75,12 +77,23 @@ namespace DigiShop.Controllers
                 return NotFound("product dosnt exist!");
             }
 
+            if (productImage == null)
+            {
+                string fileName = NameGenerator.GenerateUniqCode() + Path.GetExtension(productImage.FileName);
+                string imagePath = Path.Combine(Directory.GetCurrentDirectory(), "Images/ProductImage", fileName);
+
+                using (var stream = new FileStream(imagePath, FileMode.Create))
+                {
+                    await productImage.CopyToAsync(stream);
+                }
+            }
+
             exisProduct.Title = product.Title;
             exisProduct.Price = product.Price;
             exisProduct.Description = product.Description;
             exisProduct.IsFree = product.IsFree;
 
-            await _productservice.EditProduct(exisProduct);
+            await _productservice.EditProduct(exisProduct , productImage);
             return Ok();
         }
 

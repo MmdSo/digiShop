@@ -2,10 +2,12 @@
 using DigiShop.Core.ViewModels.ProductViewModel;
 using DigiShop.Core.ViewModels.RefreshTokenViewModel;
 using DigiShop.Core.ViewModels.SaleViewModel;
+using DigiShop.Core.ViewModels.SetingViewModel;
 using DigiShop.Core.ViewModels.UsersViewModel;
 using DigiShop.Data.Products;
 using DigiShop.Data.RefreshTokens;
 using DigiShop.Data.Sales;
+using DigiShop.Data.Setting;
 using DigiShop.Data.Users;
 using System;
 using System.Collections.Generic;
@@ -88,6 +90,14 @@ namespace DigiShop.Core.Mapper
             CreateMap<RefreshToken, TokenRequestViewmModel>();
             CreateMap<TokenRequestViewmModel, RefreshToken>();
 
+            #endregion
+
+            #region Settings
+            CreateMap<Logo, LogoViewModel>();
+            CreateMap<LogoViewModel, Logo>();
+
+            CreateMap<AboutUs, AboutUsViewModel>();
+            CreateMap<AboutUsViewModel, AboutUs>();
             #endregion
         }
     }

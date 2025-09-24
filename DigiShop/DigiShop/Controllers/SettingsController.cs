@@ -107,67 +107,98 @@ namespace DigiShop.Controllers
     }
     #endregion
 
-    #region Contacts
+    #region About Us
     [Route("api/[controller]")]
     [ApiController]
-    public class ContactApiController : ControllerBase
+    public class AboutUsApiController : ControllerBase
     {
         private IMapper _mapper;
-        private IContactServices _contactServices;
-        public ContactApiController(IContactServices contactServices, IMapper mapper)
+        private IAboutUsServices _aboutUsServices;
+        public AboutUsApiController(IAboutUsServices aboutUsServices, IMapper mapper)
         {
-            _contactServices = contactServices;
+            _aboutUsServices = aboutUsServices;
             _mapper = mapper;
         }
 
-        public List<ContactsViewModel> ContactList { get; set; }
+        public List<AboutUsViewModel> aboutUsList { get; set; }
 
         [HttpGet]
-        public List<ContactsViewModel> GetContact()
+        public List<AboutUsViewModel> GetContact()
         {
-            ContactList = _contactServices.GetAllContects().ToList();
-            return ContactList;
+            aboutUsList = _aboutUsServices.GetAllInfos().ToList();
+            return aboutUsList;
         }
 
         [HttpGet("{id}")]
-        public ActionResult<ContactsViewModel> GetContectById(long id)
+        public ActionResult<AboutUsViewModel> GetContectById(long id)
         {
-            var contect = _contactServices.GetContectById(id);
-            if (contect == null)
-                return NotFound(contect);
+            var us = _aboutUsServices.GetInfoById(id);
+            if (us == null)
+                return NotFound(us);
             else
-                return Ok(contect);
+                return Ok(us);
         }
 
-        [HttpPost]
-        public long AddContectFromApi(long id)
+        [HttpPost("AddInfoAuotUs")]
+        public async Task<long> AddInfoAuotUs([FromQuery]AboutUsViewModel info , IFormFile UserImage)
         {
-            return id;
+            if (UserImage == null)
+            {
+                string fileName = NameGenerator.GenerateUniqCode() + Path.GetExtension(UserImage.FileName);
+                string imagePath = Path.Combine(Directory.GetCurrentDirectory(), "Images/ProductImage", fileName);
+
+                using (var stream = new FileStream(imagePath, FileMode.Create))
+                {
+                    await UserImage.CopyToAsync(stream);
+                }
+            }
+            return await _aboutUsServices.AddInfo(info , UserImage);
         }
 
-        [HttpPost("AddContectFromApiBody")]
-        public async Task<ContactsViewModel> AddContectFromApiBody(ContactsViewModel Contect)
-        {
 
-            return await _contactServices.AddContect(Contect);
+        [HttpPut("Editinfo")]
+        public async Task<IActionResult> Editinfo([FromQuery]AboutUsViewModel info , long Id , IFormFile UserImage)
+        {
+            var existUser = _aboutUsServices.GetEntityById(Id);
+            if (existUser == null)
+                return NotFound(" About us information not found");
+
+            if (UserImage == null)
+            {
+                string fileName = NameGenerator.GenerateUniqCode() + Path.GetExtension(UserImage.FileName);
+                string imagePath = Path.Combine(Directory.GetCurrentDirectory(), "Images/ProductImage", fileName);
+
+                using (var stream = new FileStream(imagePath, FileMode.Create))
+                {
+                    await UserImage.CopyToAsync(stream);
+                }
+            }
+
+            existUser.Number = info.Number;
+            existUser.Email = info.Email;
+            existUser.Information = info.Information;
+
+            var inf = _mapper.Map<AboutUsViewModel>(existUser);
+
+            await _aboutUsServices.EditInfo(inf, UserImage);
+
+            return Ok(existUser);
         }
 
-        [HttpPost("AddContectFromApiQuery")]
-        public async Task<ContactsViewModel> AddContectFromApiQuery([FromQuery] ContactsViewModel Contect)
+
+        [HttpDelete("DeleteInfo")]
+        public async Task<IActionResult> DeleteInfo(long Id)
         {
+            var info = _aboutUsServices.GetInfoById(Id);
+            if (info == null)
+                return NotFound(new { message = "Product is Not found !" });
 
-            return await _contactServices.AddContect(Contect);
-        }
-
-        [HttpPut("EditContectFromApi")]
-        public async Task<IActionResult> EditContectFromApi(ContactsViewModel Contect)
-        {
-            var existContect = _contactServices.GetAllContects().FirstOrDefault();
-
-            await _contactServices.EditContect(existContect);
+            await _aboutUsServices.DeleteInfo(Id);
 
             return Ok();
         }
     }
     #endregion
+
+
 }
