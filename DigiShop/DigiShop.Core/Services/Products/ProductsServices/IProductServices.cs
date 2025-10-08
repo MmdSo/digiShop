@@ -18,5 +18,6 @@ namespace DigiShop.Core.Services.Products.ProductsServices
         Task EditProduct(ProductViewModel product, IFormFile productImage);
         Task DeleteProduct(long id);
         Task<IEnumerable<ProductViewModel>> GetProductByTitle(string? title);
+        List<ProductViewModel> GetProductByCategoryId(long categoryId);
     }
 }

@@ -81,6 +81,12 @@ namespace DigiShop.Core.Services.Products.ProductsServices
             return product;
         }
 
+        public List<ProductViewModel> GetProductByCategoryId(long categoryId)
+        {
+            var product = _mapper.Map<IEnumerable<Product>, IEnumerable<ProductViewModel>>(GetAll().Where(p => p.CategoryId == categoryId)).ToList();
+            return product;
+        }
+
         public ProductViewModel GetProductById(long Id)
         {
             var pro = _mapper.Map<Product , ProductViewModel>(GetEntityById(Id));

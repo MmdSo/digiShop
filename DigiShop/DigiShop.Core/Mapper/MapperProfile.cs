@@ -76,6 +76,9 @@ namespace DigiShop.Core.Mapper
 
             CreateMap<DiscountCode , DiscountCodeViewModel>();
             CreateMap<DiscountCodeViewModel , DiscountCode>();
+
+            CreateMap<Category , CategoryViewModel>();
+            CreateMap<CategoryViewModel , Category>();
             #endregion
 
             #region sale

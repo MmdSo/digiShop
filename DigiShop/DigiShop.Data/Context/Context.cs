@@ -34,6 +34,7 @@ namespace DigiShop.Data.Context
         public DbSet<ProductFile> ProductFile { get; set; }
         public DbSet<Reviews> reviews { get; set; }
         public DbSet<UsedDiscountCode> UsedDiscountCode { get; set; }
+        public DbSet<Category> Categories { get; set; }
 
         public DbSet<RefreshToken> RefreshToken { get; set; }
 
@@ -65,6 +66,7 @@ namespace DigiShop.Data.Context
             builder.Entity<ProductFile>().HasQueryFilter(e => !e.IsDeleted);
             builder.Entity<Reviews>().HasQueryFilter(e => !e.IsDeleted);
             builder.Entity<UsedDiscountCode>().HasQueryFilter(e => !e.IsDeleted);
+            builder.Entity<Category>().HasQueryFilter(e => !e.IsDeleted);
 
             builder.Entity<Logo>().HasQueryFilter(e => !e.IsDeleted);
             builder.Entity<AboutUs>().HasQueryFilter(e => !e.IsDeleted);

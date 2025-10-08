@@ -13,5 +13,5 @@ F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Dat
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\ref\DigiShop.Data.dll
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Data.pdb
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\bin\Debug\net6.0\DigiShop.Data.runtimeconfig.json
-F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Data.csproj.AssemblyReference.cache
 F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Data.genruntimeconfig.cache
+F:\github\DigiShop\DigiShop\DigiShop\DigiShop.Data\obj\Debug\net6.0\DigiShop.Data.csproj.AssemblyReference.cache

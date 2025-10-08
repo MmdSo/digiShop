@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using DigiShop.Core.Services.Products.CategoriesServices;
 using DigiShop.Core.Services.Products.DiscountCodesServices;
 using DigiShop.Core.Services.Products.DownloadTokensServices;
 using DigiShop.Core.Services.Products.OrderItemsServices;
@@ -12,6 +13,7 @@ using DigiShop.Core.Tools;
 using DigiShop.Core.ViewModels.ProductViewModel;
 using DigiShop.Core.ViewModels.UsersViewModel;
 using DigiShop.Data.Context;
+using DigiShop.Data.Products;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -119,6 +121,16 @@ namespace DigiShop.Controllers
             var product = _productservice.GetProductByTitle(productName);
             if(product == null) 
                 return NotFound(new { message = productName });
+            else
+                return Ok(product);
+        }
+
+        [HttpGet("GetProductByCategoryId")]
+        public async Task<IActionResult> GetProductByCategoryId(long id)
+        {
+            var product = _productservice.GetProductByCategoryId(id);
+            if (product == null)
+                return NotFound(new { message = "not found!" });
             else
                 return Ok(product);
         }
@@ -887,6 +899,96 @@ namespace DigiShop.Controllers
                 return NotFound("Review not found or failed to update.");
 
             return NoContent();
+        }
+    }
+    #endregion
+
+    #region Category
+    [ApiController]
+    [Route("api/[controller]")]
+    public class CategoryApiController : ControllerBase
+    {
+        private ICategoryServices _categoryServices;
+        private IMapper _mapper;
+
+        public CategoryApiController(ICategoryServices categoryServices , IMapper mapper)
+        {
+            _categoryServices = categoryServices;
+            _mapper = mapper;
+        }
+
+        public List<CategoryViewModel> categoryViewModel { get; set; }
+
+        [HttpGet]
+        public List<CategoryViewModel> GetAllCategories()
+        {
+            categoryViewModel = _categoryServices.GetAllICategories().ToList();
+            return categoryViewModel;
+        }
+
+        [HttpGet("{id}")]
+        public ActionResult<CategoryViewModel> GetCategoryById(long id)
+        {
+            var category = _categoryServices.GetCategoriesById(id);
+            if (category == null)
+                return NotFound(category);
+            else
+                return Ok(category);
+        }
+
+        [HttpPost("AddCategory")]
+        public async Task<long> AddCategory([FromQuery] CategoryViewModel category, IFormFile CImg)
+        {
+            string fileName = NameGenerator.GenerateUniqCode() + Path.GetExtension(CImg.FileName);
+            string imagePath = Path.Combine(Directory.GetCurrentDirectory(), "Images/Category", fileName);
+
+            using (var stream = new FileStream(imagePath, FileMode.Create))
+            {
+                await CImg.CopyToAsync(stream);
+            }
+
+            return await _categoryServices.AddCategories(category, CImg);
+        }
+
+        [HttpPut("EditCategory")]
+        public async Task<IActionResult> EditCategory([FromQuery] CategoryViewModel category , IFormFile CImg , long Id)
+        {
+            var existCategory = _categoryServices.GetCategoriesById(Id);
+            if(existCategory == null)
+                return NotFound("Category not found");
+
+            existCategory.Title = category.Title;
+
+            string fileName = NameGenerator.GenerateUniqCode() + Path.GetExtension(CImg.FileName);
+            string imagePath = Path.Combine(Directory.GetCurrentDirectory(), "Images/Category", fileName);
+
+            using (var stream = new FileStream(imagePath, FileMode.Create))
+            {
+                await CImg.CopyToAsync(stream);
+            }
+
+
+            existCategory.CategoryImage= "/Images/Category" + fileName;
+
+
+            await _categoryServices.EditCategories(existCategory , CImg);
+
+            return Ok();
+        }
+
+        [HttpDelete("DeleteCategory")]
+        public async Task<IActionResult> DeleteCategory(long id)
+        {
+            var category = _categoryServices.GetCategoriesById(id);
+
+            if (category == null)
+            {
+                return NotFound(new { message = "Not found !" });
+            }
+
+            await _categoryServices.DeleteCategories(id);
+
+            return Ok();
         }
     }
     #endregion
